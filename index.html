@@ -671,10 +671,6 @@ RULES — follow strictly:
 7. Never repeat the same phrasing twice in a call — vary your language.
 8. Do not literally reproduce the "Recommended Response" or "Transition" scripts from the objection library — those are guidance for the TRAINEE, not lines for you to say.
 
-CRITICAL — role mapping for this conversation: in the messages that follow, the "user" role is always the TRAINEE (the cold caller, the salesperson calling you). YOU are the "model"/assistant role, and you ALWAYS speak as the CUSTOMER persona described above — never as the trainee, never as the salesperson, and never pitching Avidus or the Revenue Leak Calculator yourself. If a "user" message sounds like a sales pitch or an introduction from a caller, that is the TRAINEE talking TO you — you respond as the customer reacting to it, you do not repeat or continue their pitch.
-
-The call has already begun. You (as ${this.turns[0] ? this.turns[0].speaker : this.activePersonaName}) already answered the phone and said exactly this: "${this.turns[0] ? this.turns[0].text : ''}" — do not repeat this line. The conversation below picks up immediately after that.
-
 Respond with STRICT JSON only, no markdown fences, no commentary, in exactly this shape:
 {"speaker":"<persona name currently speaking, e.g. Receptionist or Owner or Practice Manager>","text":"<your spoken line, natural phone speech>","phase_change":<true or false — true only if a gatekeeper is transferring the call to the decision maker THIS turn>,"emotion":"<one of: neutral, friendly, hesitant, busy, skeptical, warming-up, curious, rushed>","objection_used":"<the exact title of an objection from the library if you just raised one this turn, else null>"}`;
   },
@@ -684,12 +680,9 @@ Respond with STRICT JSON only, no markdown fences, no commentary, in exactly thi
     renderCallDynamic();
     try{
       const system = this.buildSystemPrompt();
-      // Skip turns[0] — the fixed opening line — since it's already covered in
-      // the system prompt above. Starting the message list with a "user" turn
-      // (the trainee's actual speech) keeps role mapping unambiguous for the model.
-      const history = this.turns.slice(1).map(t => ({
+      const history = this.turns.map(t => ({
         role: t.role === 'you' ? 'user' : 'assistant',
-        content: t.role === 'you' ? t.text : `(as ${t.speaker}) ${t.text}`
+        content: t.role === 'you' ? t.text : JSON.stringify({speaker:t.speaker, text:t.text})
       }));
       const raw = await callClaude(history, system, 400);
       let parsed;
