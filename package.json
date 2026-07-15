@@ -1,0 +1,9 @@
+{
+  "name": "cold-call-coach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Voice Role Play Trainer for cold callers — local-first, single-page app with a Vercel serverless API proxy.",
+  "engines": {
+    "node": ">=18"
+  }
+}

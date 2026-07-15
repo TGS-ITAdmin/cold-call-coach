@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cold Call Coach — AI Voice Role Play Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg-0:#0a0d12;
+  --bg-1:#10141b;
+  --bg-2:#161b24;
+  --bg-3:#1d2330;
+  --line:#262e3d;
+  --line-soft:#1c2230;
+  --text-0:#eef1f6;
+  --text-1:#aab3c5;
+  --text-2:#6f7890;
+  --accent:#3fd0c9;
+  --accent-dim:#215955;
+  --accent-glow:rgba(63,208,201,0.18);
+  --warn:#f5a623;
+  --bad:#ef5b5b;
+  --good:#4fd18b;
+  --gold:#e8c468;
+  --font-display:'Fraunces', 'Georgia', serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:'JetBrains Mono', 'SF Mono', Consolas, monospace;
+  --radius:14px;
+  --radius-sm:9px;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:radial-gradient(1200px 800px at 15% -10%, #131a26 0%, var(--bg-0) 55%);
+  color:var(--text-0);
+  font-family:var(--font-body);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+#root{min-height:100vh;display:flex;flex-direction:column;}
+
+::selection{background:var(--accent-glow);}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
+
+a{color:inherit;}
+button{font-family:inherit;}
+
+/* ---------- Top shell ---------- */
+.shell-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 28px;border-bottom:1px solid var(--line-soft);
+  position:sticky;top:0;z-index:40;
+  background:rgba(10,13,18,0.86);backdrop-filter:blur(10px);
+}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand-mark{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(150deg,var(--accent),#1f8a83);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:700;color:#04201d;font-size:16px;
+  box-shadow:0 0 0 1px rgba(63,208,201,.25), 0 6px 18px -6px rgba(63,208,201,.5);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;}
+.brand-text b{font-family:var(--font-display);font-size:16.5px;font-weight:600;letter-spacing:.2px;}
+.brand-text span{font-size:11px;color:var(--text-2);letter-spacing:.4px;text-transform:uppercase;}
+
+.nav-tabs{display:flex;gap:4px;background:var(--bg-1);border:1px solid var(--line-soft);border-radius:11px;padding:4px;}
+.nav-tab{
+  padding:8px 14px;border-radius:8px;border:none;background:transparent;color:var(--text-1);
+  font-size:13px;font-weight:600;letter-spacing:.15px;cursor:pointer;transition:.15s;
+  display:flex;align-items:center;gap:6px;
+}
+.nav-tab:hover{color:var(--text-0);}
+.nav-tab.active{background:var(--bg-3);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line);}
+
+.header-right{display:flex;align-items:center;gap:10px;}
+.kb-pill{
+  font-size:11px;color:var(--text-2);border:1px solid var(--line-soft);padding:6px 10px;border-radius:20px;
+  display:flex;align-items:center;gap:6px;
+}
+.kb-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--good);}
+
+main{flex:1;padding:28px;max-width:1280px;margin:0 auto;width:100%;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  border:none;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:650;
+  cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s;letter-spacing:.1px;
+}
+.btn-primary{background:var(--accent);color:#04211d;}
+.btn-primary:hover{background:#57dcd6;transform:translateY(-1px);}
+.btn-ghost{background:var(--bg-3);color:var(--text-0);border:1px solid var(--line);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:rgba(239,91,91,.12);color:var(--bad);border:1px solid rgba(239,91,91,.35);}
+.btn-danger:hover{background:rgba(239,91,91,.2);}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-icon{width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
+
+/* ---------- Scenario Library ---------- */
+.page-title{font-family:var(--font-display);font-size:28px;font-weight:600;margin:0 0 4px;}
+.page-sub{color:var(--text-1);font-size:14.5px;margin:0 0 24px;}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{
+  background:var(--bg-1);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px 18px;
+}
+.stat-card .label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin-bottom:8px;}
+.stat-card .value{font-family:var(--font-display);font-size:26px;font-weight:600;}
+.stat-card .value small{font-size:14px;color:var(--text-2);font-weight:500;}
+
+.section-label{display:flex;align-items:center;gap:10px;margin:30px 0 14px;}
+.section-label h2{font-family:var(--font-display);font-size:18px;font-weight:600;margin:0;}
+.section-label .line{flex:1;height:1px;background:var(--line-soft);}
+
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+.scenario-card{
+  background:var(--bg-1);border:1px solid var(--line-soft);border-radius:var(--radius);padding:20px;
+  cursor:pointer;transition:.18s;position:relative;overflow:hidden;
+}
+.scenario-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(0,0,0,.6);}
+.scenario-card .tag{
+  display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-glow);padding:4px 9px;border-radius:20px;margin-bottom:12px;
+}
+.scenario-card h3{font-family:var(--font-display);font-size:17.5px;margin:0 0 8px;font-weight:600;line-height:1.3;}
+.scenario-card p{font-size:13px;color:var(--text-1);line-height:1.55;margin:0 0 16px;min-height:40px;}
+.scenario-meta{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--text-2);border-top:1px solid var(--line-soft);padding-top:12px;}
+.scenario-meta span{display:flex;align-items:center;gap:5px;}
+.diff-dot{width:7px;height:7px;border-radius:50%;}
+.diff-Beginner{background:var(--good);}
+.diff-Intermediate{background:var(--warn);}
+.diff-Advanced{background:var(--bad);}
+.attempt-badge{position:absolute;top:16px;right:16px;font-size:11px;color:var(--text-2);}
+
+/* ---------- Call screen ---------- */
+.call-shell{
+  display:grid;grid-template-columns:1fr 380px;gap:20px;height:calc(100vh - 160px);min-height:560px;
+}
+.call-stage{
+  background:linear-gradient(180deg,var(--bg-1),var(--bg-0));border:1px solid var(--line-soft);border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;position:relative;overflow:hidden;
+}
+.call-stage::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(500px 300px at 50% 20%, var(--accent-glow), transparent 70%);
+  opacity:.5;pointer-events:none;
+}
+.call-topbar{
+  position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--font-mono);font-size:12.5px;color:var(--text-2);
+}
+.rec-indicator{display:flex;align-items:center;gap:7px;color:var(--bad);font-weight:600;}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+.call-timer{font-size:13px;color:var(--text-1);}
+
+.persona-avatar{
+  width:120px;height:120px;border-radius:50%;
+  background:linear-gradient(150deg,var(--bg-3),var(--bg-2));border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:40px;font-weight:600;
+  margin-bottom:18px;position:relative;color:var(--text-0);
+}
+.persona-avatar.speaking{box-shadow:0 0 0 0 var(--accent-glow);animation:ring 1.4s infinite;border-color:var(--accent);}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(63,208,201,.45);}70%{box-shadow:0 0 0 18px rgba(63,208,201,0);}100%{box-shadow:0 0 0 0 rgba(63,208,201,0);}}
+.persona-name{font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:2px;}
+.persona-role{font-size:12.5px;color:var(--text-2);margin-bottom:6px;}
+.persona-emotion{font-size:11.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:22px;min-height:16px;}
+
+.speaking-state{font-size:13px;color:var(--text-1);margin-bottom:26px;height:18px;display:flex;align-items:center;gap:8px;}
+.mic-bars{display:flex;gap:3px;align-items:flex-end;height:16px;}
+.mic-bars span{width:3px;background:var(--accent);border-radius:2px;animation:bar 0.9s infinite ease-in-out;}
+.mic-bars span:nth-child(1){height:6px;animation-delay:0s;}
+.mic-bars span:nth-child(2){height:12px;animation-delay:.15s;}
+.mic-bars span:nth-child(3){height:16px;animation-delay:.3s;}
+.mic-bars span:nth-child(4){height:9px;animation-delay:.45s;}
+@keyframes bar{0%,100%{transform:scaleY(.4);}50%{transform:scaleY(1);}}
+
+.call-controls{display:flex;align-items:center;gap:14px;z-index:2;}
+.ctrl-btn{
+  width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--bg-2);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;color:var(--text-0);
+}
+.ctrl-btn:hover{border-color:var(--accent);}
+.ctrl-btn.active{background:var(--accent);color:#04211d;border-color:var(--accent);}
+.ctrl-btn.end-call{background:var(--bad);border-color:var(--bad);width:64px;height:64px;}
+.ctrl-btn.end-call:hover{background:#ff6b6b;}
+
+.transcript-panel{
+  background:var(--bg-1);border:1px solid var(--line-soft);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;
+}
+.transcript-head{padding:16px 18px;border-bottom:1px solid var(--line-soft);font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;}
+.transcript-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+.t-line{max-width:88%;}
+.t-line.them{align-self:flex-start;}
+.t-line.you{align-self:flex-end;}
+.t-bubble{padding:9px 13px;border-radius:12px;font-size:13.5px;line-height:1.5;}
+.t-line.them .t-bubble{background:var(--bg-3);border-top-left-radius:3px;}
+.t-line.you .t-bubble{background:var(--accent-dim);color:#e8fbf9;border-top-right-radius:3px;}
+.t-meta{font-size:10.5px;color:var(--text-2);margin:3px 4px 0;}
+.t-line.you .t-meta{text-align:right;}
+.t-live{color:var(--text-2);font-style:italic;font-size:13px;padding:0 16px 14px;}
+
+.transcript-empty{color:var(--text-2);font-size:13px;text-align:center;margin-top:40px;padding:0 20px;}
+
+.scenario-brief{
+  position:absolute;bottom:18px;left:18px;right:18px;font-size:11.5px;color:var(--text-2);text-align:center;
+  max-width:520px;margin:0 auto;line-height:1.5;
+}
+
+/* ---------- Evaluation ---------- */
+.eval-hero{display:grid;grid-template-columns:220px 1fr;gap:28px;background:var(--bg-1);border:1px solid var(--line-soft);border-radius:18px;padding:28px;margin-bottom:24px;}
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-ring-num{font-family:var(--font-display);font-size:15px;font-weight:700;}
+.pass-pill{margin-top:10px;font-size:11.5px;font-weight:700;letter-spacing:.4px;padding:5px 12px;border-radius:20px;text-transform:uppercase;}
+.pass-pill.pass{background:rgba(79,209,139,.14);color:var(--good);}
+.pass-pill.fail{background:rgba(239,91,91,.14);color:var(--bad);}
+.eval-hero-right h2{font-family:var(--font-display);margin:0 0 6px;font-size:20px;}
+.eval-hero-right .sub{color:var(--text-1);font-size:13.5px;margin-bottom:16px;}
+.eval-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.breakdown-tile{background:var(--bg-2);border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;}
+.breakdown-tile .lbl{font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+.breakdown-tile .bar-track{height:6px;background:var(--bg-3);border-radius:4px;overflow:hidden;margin-bottom:6px;}
+.breakdown-tile .bar-fill{height:100%;background:var(--accent);border-radius:4px;}
+.breakdown-tile .pct{font-size:13px;font-weight:700;}
+
+.eval-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;}
+.card{background:var(--bg-1);border:1px solid var(--line-soft);border-radius:16px;padding:22px;margin-bottom:20px;}
+.card h3{font-family:var(--font-display);font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+.section-block{margin-bottom:18px;}
+.section-block:last-child{margin-bottom:0;}
+.section-block h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-2);margin:0 0 10px;display:flex;justify-content:space-between;}
+.rating-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:13px;}
+.rating-row:last-child{border-bottom:none;}
+.rating-crit{font-size:9.5px;background:rgba(239,91,91,.15);color:var(--bad);padding:2px 6px;border-radius:8px;margin-left:6px;font-weight:700;}
+.rating-name{flex:1;}
+.rating-comment{color:var(--text-2);font-size:11.5px;margin-top:3px;}
+.rating-val{font-weight:700;font-size:12px;white-space:nowrap;padding:3px 9px;border-radius:20px;}
+.rating-val.Yes{background:rgba(79,209,139,.14);color:var(--good);}
+.rating-val.No{background:rgba(239,91,91,.14);color:var(--bad);}
+.rating-val.NA{background:var(--bg-3);color:var(--text-2);}
+
+.coach-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px;line-height:1.55;}
+.coach-item:last-child{border-bottom:none;}
+.coach-item .ico{flex-shrink:0;margin-top:2px;}
+.coach-quote{background:var(--bg-2);border-left:2px solid var(--accent);padding:8px 12px;border-radius:0 8px 8px 0;font-size:12.5px;color:var(--text-1);margin-top:6px;font-style:italic;}
+
+.eval-actions{display:flex;gap:12px;margin-top:8px;}
+
+/* ---------- Replay Center ---------- */
+.replay-list{display:flex;flex-direction:column;gap:10px;}
+.replay-row{
+  background:var(--bg-1);border:1px solid var(--line-soft);border-radius:14px;padding:16px 20px;
+  display:flex;align-items:center;gap:18px;cursor:pointer;transition:.15s;
+}
+.replay-row:hover{border-color:var(--accent);}
+.replay-score{
+  width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;flex-shrink:0;border:2px solid var(--line);
+}
+.replay-info{flex:1;min-width:0;}
+.replay-info b{font-family:var(--font-display);font-size:14.5px;}
+.replay-info .meta{font-size:12px;color:var(--text-2);margin-top:2px;}
+.replay-chev{color:var(--text-2);}
+
+.detail-panel{background:var(--bg-1);border:1px solid var(--line-soft);border-radius:16px;padding:24px;margin-top:18px;}
+.detail-tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line-soft);}
+.detail-tab{padding:9px 16px;background:none;border:none;color:var(--text-2);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;}
+.detail-tab.active{color:var(--accent);border-color:var(--accent);}
+audio{width:100%;filter:invert(0.9) hue-rotate(140deg);border-radius:20px;}
+
+/* ---------- Dashboard ---------- */
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;}
+.chart-wrap{background:var(--bg-1);border:1px solid var(--line-soft);border-radius:16px;padding:22px;margin-bottom:20px;}
+.chart-wrap h3{font-family:var(--font-display);font-size:16px;margin:0 0 16px;}
+
+/* ---------- Admin ---------- */
+.admin-card{background:var(--bg-1);border:1px solid var(--line-soft);border-radius:16px;padding:22px;margin-bottom:18px;}
+.admin-card .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.admin-card h3{font-family:var(--font-display);font-size:16px;margin:0;}
+.source-badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;}
+.source-badge.builtin{background:var(--bg-3);color:var(--text-1);}
+.source-badge.custom{background:rgba(63,208,201,.14);color:var(--accent);}
+.admin-card p.desc{color:var(--text-1);font-size:13px;margin:6px 0 16px;}
+.file-drop{
+  border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--text-2);font-size:13px;
+  cursor:pointer;transition:.15s;
+}
+.file-drop:hover{border-color:var(--accent);color:var(--accent);}
+.admin-row{display:flex;gap:10px;margin-top:14px;align-items:center;}
+
+.editor-item{display:grid;grid-template-columns:1fr 1fr 90px 90px 30px;gap:8px;margin-bottom:8px;align-items:center;}
+.editor-item input[type=text]{
+  background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text-0);font-size:12.5px;
+}
+.editor-item select{background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:8px 6px;color:var(--text-0);font-size:12px;}
+.editor-item .del{cursor:pointer;color:var(--text-2);text-align:center;}
+.editor-item .del:hover{color:var(--bad);}
+.editor-section{border:1px solid var(--line-soft);border-radius:10px;padding:14px;margin-bottom:12px;}
+.editor-section .sec-head{display:flex;justify-content:space-between;margin-bottom:10px;}
+.editor-section .sec-head input{background:transparent;border:none;font-family:var(--font-display);font-size:14px;color:var(--text-0);font-weight:600;}
+
+/* ---------- Modal ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(4,6,10,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal{background:var(--bg-1);border:1px solid var(--line);border-radius:16px;max-width:480px;width:100%;padding:26px;}
+.modal h3{font-family:var(--font-display);margin:0 0 10px;font-size:18px;}
+.modal p{color:var(--text-1);font-size:13.5px;line-height:1.6;margin:0 0 20px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg-3);border:1px solid var(--line);border-radius:10px;padding:13px 18px;font-size:13px;z-index:200;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);display:flex;align-items:center;gap:10px;}
+.toast.err{border-color:var(--bad);color:#ffd7d7;}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-2);}
+.empty-state h3{font-family:var(--font-display);color:var(--text-1);font-size:18px;margin-bottom:8px;}
+
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media (max-width:980px){
+  .call-shell{grid-template-columns:1fr;height:auto;}
+  .eval-hero{grid-template-columns:1fr;}
+  .eval-grid{grid-template-columns:1fr;}
+  .dash-grid{grid-template-columns:1fr;}
+  .stat-row{grid-template-columns:repeat(2,1fr);}
+}
+
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="empty-state" style="padding-top:120px;">
+    <div class="spin" style="margin:0 auto 20px;width:34px;height:34px;border-width:3px;"></div>
+    <h3>Loading Cold Call Coach…</h3>
+  </div>
+</div>
+<script>
+/* =========================================================
+   AI Voice Role Play Trainer — Cold Call Coach
+   Single-file app logic. All data local (IndexedDB).
+   ========================================================= */
+
+/* ---------------- Knowledge base (default, from uploaded docs) --------------- */
+const DEFAULT_KB = {"scenarios": [{"title": "Friendly Gatekeeper", "objective": "Reach the owner, establish rapport, have a meaningful business conversation, introduce the Revenue Leak Calculator, and schedule a strategy call with Eli.", "situation": "You don't know the owner's name. The receptionist is friendly and willing to help.", "turns": [{"speaker": "Receptionist", "text": "Thank you for calling. How may I help you?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First off, this isn't a sales call. I was hoping you could point me in the right direction. I wasn't sure who oversees the business side of the practice."}, {"speaker": "Receptionist", "text": "That would be our owner."}, {"speaker": "You", "text": "Perfect, thank you. Would they happen to be available for just a quick question?"}, {"speaker": "Receptionist", "text": "Absolutely. One moment. *(Call is transferred.)*"}, {"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! My name is ______ with Avidus. First, thank you for taking my call. And just to reassure you, this isn't a sales call. The reason I reached out is we've been having conversations with Med Spa owners across the country to better understand how practices are growing and what they're experiencing as their businesses become busier. I wasn't sure if you'd be open to a brief conversation."}, {"speaker": "Owner", "text": "Sure, I've got a couple of minutes."}, {"speaker": "You", "text": "I appreciate that. Before we get into it, I'd love to learn a little about your practice. How long have you been running it?"}, {"speaker": "Owner", "text": "Almost eight years."}, {"speaker": "You", "text": "That's impressive. Congratulations\u2014that's quite an accomplishment. Has the practice changed much since you first opened?"}, {"speaker": "Owner", "text": "Definitely. We've grown quite a bit over the last few years."}, {"speaker": "You", "text": "That's great to hear. What do you think has contributed most to that growth?"}, {"speaker": "Owner", "text": "Mostly referrals and repeat patients."}, {"speaker": "You", "text": "That's usually a good sign that you're doing something right. As you've continued to grow, what's been taking more of your attention lately?"}, {"speaker": "Owner", "text": "Probably making sure everything runs smoothly."}, {"speaker": "You", "text": "I can imagine. When things get especially busy, what tends to become the most difficult to stay on top of?"}, {"speaker": "Owner", "text": "Following up with every inquiry and making sure appointments don't slip through."}, {"speaker": "You", "text": "That makes sense. I appreciate you sharing that. It's actually one of the more common things we've been hearing from growing Med Spa owners. That's one of the reasons I reached out. At Avidus, we provide a **complimentary business tool** called the **Revenue Leak Calculator** to every Med Spa owner we speak with. It gives you a snapshot of where your practice is today by estimating how things like cancellations, no-shows, scheduling gaps, and patient follow-up may be affecting the business. There's no cost, and there's no obligation. It's simply a way for owners to better understand where they are today and identify opportunities they may not have considered. Would you be open to taking a look?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "Perfect. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "I'll send that over as soon as we hang up. Once you've had a chance to go through it, Eli, our Lead Strategist, offers a complimentary 20-minute review for Med Spa owners. He'll walk through your results, answer any questions you have, and help you interpret what the numbers mean for your practice. It's not a sales presentation. It's simply an opportunity to better understand your results and discuss any areas you might want to explore further. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner", "text": "Friday morning works."}, {"speaker": "You", "text": "Perfect. I'll get that scheduled for you. You'll receive the Revenue Leak Calculator along with a calendar invitation shortly after our call. If any questions come up before then, feel free to reply to my email. I really appreciate your time today. Enjoy the rest of your day."}], "id": "friendly-gatekeeper", "difficulty": "Beginner", "duration": 5, "persona": "Owner", "gatekeeper": "Receptionist", "tag": "Warm-up", "blurb": "A helpful receptionist transfers you straight to a friendly, open owner."}, {"title": "Protective Gatekeeper", "objective": "Build enough trust with a protective receptionist to reach the owner, have a meaningful business conversation, introduce the Revenue Leak Calculator, and schedule a strategy call with Eli.", "situation": "The receptionist screens every call before deciding whether to transfer it. They ask several questions to determine whether the call is important.", "turns": [{"speaker": "Receptionist", "text": "Thank you for calling. How may I help you?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First off, this isn't a sales call. I was hoping you could point me in the right direction. I wasn't sure who oversees the business side of the practice."}, {"speaker": "Receptionist", "text": "Can I ask what this is regarding?"}, {"speaker": "You", "text": "Absolutely. I have a business question for whoever oversees the practice. Before I explain, I just wanted to make sure I was speaking with the right person."}, {"speaker": "Receptionist", "text": "Can you be a little more specific?"}, {"speaker": "You", "text": "Of course. We've been speaking with Med Spa owners to better understand how practices are growing and what they're experiencing as they become busier. I thought it would make the most sense to have that conversation directly with the person who oversees the practice rather than risk giving you incomplete information. Would that be the owner?"}, {"speaker": "Receptionist", "text": "Yes, that's the owner."}, {"speaker": "You", "text": "Perfect, thank you. Would they happen to be available for just a quick conversation?"}, {"speaker": "Receptionist", "text": "What's this in reference to?"}, {"speaker": "You", "text": "It's simply a business conversation. If it's something they feel isn't relevant, I completely understand. I just wanted to make sure I had the opportunity to ask them directly."}, {"speaker": "Receptionist", "text": "Alright, hold on. *(Call is transferred.)*"}, {"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First, thank you for taking my call. And just to reassure you, this isn't a sales call. The reason I reached out is we've been having conversations with Med Spa owners across the country to better understand how practices are growing and what they're experiencing as their businesses become busier. I wasn't sure if you'd be open to a brief conversation."}, {"speaker": "Owner", "text": "Sure, I have a couple of minutes."}, {"speaker": "You", "text": "I appreciate that. Before we get into it, I'd love to learn a little about your practice. How long have you been running it?"}, {"speaker": "Owner", "text": "About five years."}, {"speaker": "You", "text": "That's great. Five years is a significant milestone. Has the practice changed much since you first opened?"}, {"speaker": "Owner", "text": "Quite a bit. We've added providers and expanded our services."}, {"speaker": "You", "text": "Congratulations. Growth like that doesn't happen by accident. As you've grown, what's been taking more of your attention lately?"}, {"speaker": "Owner", "text": "Honestly, making sure we're keeping up with patient communication."}, {"speaker": "You", "text": "That makes sense. Is it mainly following up with new inquiries, existing patients, or a little bit of both?"}, {"speaker": "Owner", "text": "Probably a little bit of both."}, {"speaker": "You", "text": "I appreciate you sharing that. It's actually something we hear quite often from growing Med Spa owners. That's one of the reasons I reached out. At Avidus, we provide a **complimentary business tool** called the **Revenue Leak Calculator** to Med Spa owners. It gives you a snapshot of where your practice is today by estimating how things like cancellations, no-shows, scheduling gaps, and patient follow-up may be affecting the business. There's no cost, and there's no obligation. It's simply a way for owners to better understand where they are today and identify opportunities they may not have considered. Would you be open to taking a look?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "Perfect. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "Great. I'll send that over as soon as we hang up. Once you've had a chance to review it, Eli, our Lead Strategist, offers a complimentary 20-minute walkthrough for Med Spa owners. He'll go over your personalized results, answer any questions you have, and help you understand what the numbers mean for your practice. It's not a sales presentation. It's simply a chance to get another perspective on your results and discuss any opportunities that stand out. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner", "text": "Friday morning works."}, {"speaker": "You", "text": "Perfect. I'll get everything scheduled and send you the calendar invitation along with the Revenue Leak Calculator. I appreciate you taking the time to speak with me today. I hope you have a great rest of your day."}], "id": "protective-gatekeeper", "difficulty": "Intermediate", "duration": 6, "persona": "Owner", "gatekeeper": "Receptionist", "tag": "Gatekeeper", "blurb": "The receptionist screens every call with pointed questions before transferring."}, {"title": "The Owner Doesn't Take Sales Calls", "objective": "Address the receptionist's concern without sounding defensive, earn the opportunity to speak with the owner, have a meaningful business conversation, introduce the Revenue Leak Calculator, and schedule a strategy call with Eli. Respect the owner's limited time, create curiosity, introduce the Revenue Leak Calculator, and secure either an appointment or permission to send the calculator.", "situation": "The receptionist immediately assumes your call is a sales call and explains that the owner does not take those calls. The owner answers but immediately lets you know they're busy.", "turns": [{"speaker": "Receptionist", "text": "Thank you for calling. How may I help you?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First off, this isn't a sales call. I was hoping you could point me in the right direction. I wasn't sure who oversees the business side of the practice."}, {"speaker": "Receptionist", "text": "The owner doesn't take sales calls."}, {"speaker": "You", "text": "I completely understand, and I appreciate you letting me know. That's actually why I wanted to mention right away that this isn't a sales call. I simply have a business question for the person who oversees the practice, and I thought it would be more appropriate to speak with them directly. Would that be the owner?"}, {"speaker": "Receptionist", "text": "Yes."}, {"speaker": "You", "text": "Perfect, thank you. Would they happen to be available for just a brief conversation?"}, {"speaker": "Receptionist", "text": "What's this regarding?"}, {"speaker": "You", "text": "We've been speaking with Med Spa owners to better understand how practices are growing and what they're experiencing as their businesses become busier. I wasn't sure if it would be relevant to your practice, so I'd rather ask them directly than make assumptions. If they feel it isn't relevant, I completely understand."}, {"speaker": "Receptionist", "text": "Alright, hold on. *(Call is transferred.)*"}, {"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! My name is ______ with Avidus. Thank you for taking a moment to speak with me. And just to reassure you, this isn't a sales call. The reason I reached out is we've been having conversations with Med Spa owners across the country about how they're managing growth and the day-to-day demands that come with running a successful practice. I wasn't sure if you'd be open to a brief conversation."}, {"speaker": "Owner", "text": "Sure, I have a minute."}, {"speaker": "You", "text": "I appreciate that. Before we dive in, I'd love to learn a little about your practice. How long have you been running it?"}, {"speaker": "Owner", "text": "About seven years."}, {"speaker": "You", "text": "Congratulations\u2014that's a great achievement. How has the practice changed over those seven years?"}, {"speaker": "Owner", "text": "We've added more providers and expanded our services quite a bit."}, {"speaker": "You", "text": "That's exciting to hear. Growth like that usually brings new opportunities as well as new responsibilities. As the practice has grown, what's been taking more of your attention lately?"}, {"speaker": "Owner", "text": "Probably making sure we're keeping up with patients and staying organized."}, {"speaker": "You", "text": "That makes sense. Is that mostly around scheduling, patient communication, or a combination of both?"}, {"speaker": "Owner", "text": "A little of both."}, {"speaker": "You", "text": "I appreciate you sharing that. It's actually a common theme we've been hearing from growing Med Spa owners. That's one of the reasons I reached out. At Avidus, we provide a **complimentary business tool** called the **Revenue Leak Calculator** to every Med Spa owner we speak with. It gives you a snapshot of where your practice is today by estimating how factors like cancellations, no-shows, scheduling gaps, and patient follow-up may be affecting the business. There's no cost, and there's absolutely no obligation. It's simply a way to help owners understand where they are today and identify opportunities they may not have considered. Would you be open to taking a look?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "Perfect. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "Thank you. I'll send that over as soon as we hang up. Once you've had a chance to review it, Eli, our Lead Strategist, offers a complimentary 20-minute review to help Med Spa owners understand their results. He'll answer any questions you have, explain what the numbers mean, and discuss any opportunities you may want to explore. It's simply a conversation to help you get the most value from the calculator. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner", "text": "Thursday afternoon."}, {"speaker": "You", "text": "Perfect. I'll reserve that time for you. You'll receive the Revenue Leak Calculator along with the calendar invitation shortly after our call. Thank you again for your time today. I appreciate it, and I hope you have a great rest of your day."}, {"speaker": "Receptionist", "text": "Thank you for calling. How may I help you?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First off, this isn't a sales call. I was hoping you could point me in the right direction. I wasn't sure who oversees the business side of the practice."}, {"speaker": "Receptionist", "text": "That would be our owner. One moment. *(Transferred.)*"}, {"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! My name is ______ with Avidus. Thank you for taking my call. And just to reassure you, this isn't a sales call. The reason I reached out is we've been having conversations with Med Spa owners across the country to better understand how practices are growing and what they're experiencing as business gets busier."}, {"speaker": "Owner", "text": "I only have a minute."}, {"speaker": "You", "text": "I completely understand, and I'll be respectful of your time. Would it be okay if I asked you just one quick question?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "As your practice has grown, what's been taking more of your attention lately?"}, {"speaker": "Owner", "text": "Keeping up with patient communication."}, {"speaker": "You", "text": "That makes sense. It's actually one of the more common things we've been hearing from Med Spa owners. The reason I asked is because we provide a **complimentary business tool** called the **Revenue Leak Calculator** to Med Spa owners. It gives you a snapshot of where your practice stands today by estimating how things like patient follow-up, cancellations, no-shows, and scheduling gaps may be affecting the business. There's no cost and no obligation. It's simply a helpful way to understand where your practice is today. Would you be open to taking a look?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "Perfect. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "Thank you. I'll send that over today. Once you've had a chance to review it, Eli, our Lead Strategist, offers a complimentary 20-minute review to help Med Spa owners understand their results and answer any questions. Would it be easier to reserve a time now, or would you prefer that I follow up after you've had a chance to look at it?"}, {"speaker": "Owner \u2013 Option A", "text": "Let's book something."}, {"speaker": "You", "text": "Perfect. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner \u2013 Option B", "text": "Follow up with me next week."}, {"speaker": "You", "text": "Absolutely. I'll send the calculator today and give you a call next week after you've had a chance to review it. Thank you again for your time. Have a wonderful day."}], "id": "no-sales-calls", "difficulty": "Advanced", "duration": 6, "persona": "Owner", "gatekeeper": "Receptionist", "tag": "Gatekeeper", "blurb": "The receptionist assumes it's a sales call and tries to screen you out immediately."}, {"title": "Owner Says, \"Everything's Going Well\"", "objective": "Keep the conversation moving without challenging the owner's response, uncover opportunities through curiosity, introduce the Revenue Leak Calculator, and schedule a strategy call.", "situation": "The owner is polite but doesn't immediately identify any challenges.", "turns": [{"speaker": "Receptionist", "text": "Thank you for calling. How may I help you?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First off, this isn't a sales call. I was hoping you could point me in the right direction. I wasn't sure who oversees the business side of the practice."}, {"speaker": "Receptionist", "text": "That would be our owner. One moment. *(Transferred.)*"}, {"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! My name is ______ with Avidus. Thank you for taking my call. And just to reassure you, this isn't a sales call. The reason I reached out is we've been speaking with Med Spa owners across the country to better understand how practices are growing and what they're experiencing as their businesses continue to evolve. I wasn't sure if you'd be open to a brief conversation."}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "I appreciate it. How long have you been running the practice?"}, {"speaker": "Owner", "text": "About ten years."}, {"speaker": "You", "text": "Congratulations\u2014that's a great accomplishment. Ten years in business says a lot. How has the practice changed over the years?"}, {"speaker": "Owner", "text": "We've grown steadily."}, {"speaker": "You", "text": "That's wonderful to hear. When practices grow like yours, they usually go through different stages. How have things been going for you recently?"}, {"speaker": "Owner", "text": "Honestly, everything's going well."}, {"speaker": "You", "text": "I'm really glad to hear that. What do you think has contributed most to that success?"}, {"speaker": "Owner", "text": "We have a great team and loyal patients."}, {"speaker": "You", "text": "That's fantastic. It sounds like you've built a strong foundation. Out of curiosity, as the practice continues to grow, is there anything that's requiring more attention today than it did a year or two ago?"}, {"speaker": "Owner", "text": "Well... patient follow-up is becoming more difficult."}, {"speaker": "You", "text": "That makes sense. Growth often creates new demands even when the business is doing well. That's actually one of the reasons I reached out. At Avidus, we provide a **complimentary business tool** called the **Revenue Leak Calculator** to Med Spa owners. It helps owners understand where their practice stands today by estimating how things like cancellations, no-shows, scheduling gaps, and patient follow-up may be affecting the business. There's no cost and no obligation. It's simply a helpful snapshot that many owners find valuable, even when business is going well. Would you be open to taking a look?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "Great. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "Perfect. I'll send that over today. Once you've had a chance to review it, Eli, our Lead Strategist, offers a complimentary 20-minute review to walk through your personalized results and answer any questions you have. It's not a sales presentation\u2014it's simply an opportunity to better understand what the calculator is showing. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner", "text": "Friday morning."}, {"speaker": "You", "text": "Excellent. I'll reserve that time and send over both the Revenue Leak Calculator and your calendar invitation shortly. Thank you again for taking the time to speak with me today. I hope you have a great rest of your day."}], "id": "everything-going-well", "difficulty": "Intermediate", "duration": 6, "persona": "Owner", "gatekeeper": "Receptionist", "tag": "Owner Objection", "blurb": "The owner is polite but doesn't volunteer any challenges \u2014 you have to dig."}, {"title": "Owner Says, \"We Already Have a Great Team\"", "objective": "Acknowledge the owner's response, avoid making it about staffing, continue the business conversation, introduce the Revenue Leak Calculator, and schedule a strategy call.", "situation": "The owner assumes you're calling to offer staffing or recruiting and tells you they're happy with their current team.", "turns": [{"speaker": "Receptionist", "text": "Thank you for calling. How may I help you?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First off, this isn't a sales call. I was hoping you could point me in the right direction. I wasn't sure who oversees the business side of the practice."}, {"speaker": "Receptionist", "text": "That would be our owner. One moment. *(Transferred.)*"}, {"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! My name is ______ with Avidus. Thank you for taking my call. And just to reassure you, this isn't a sales call. The reason I reached out is we've been having conversations with Med Spa owners across the country to better understand how practices are growing and what they're experiencing as their businesses become busier. I wasn't sure if you'd be open to a brief conversation."}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "I appreciate that. Before we get into it, I'd love to learn a little about your practice. How long have you been running it?"}, {"speaker": "Owner", "text": "About six years."}, {"speaker": "You", "text": "That's fantastic. How has the practice changed since you first opened?"}, {"speaker": "Owner", "text": "We've grown quite a bit."}, {"speaker": "You", "text": "Congratulations. Growth like that usually comes with new priorities. As the practice has grown, what's been taking more of your attention lately?"}, {"speaker": "Owner", "text": "Honestly, we're doing pretty well. We've already got a great team."}, {"speaker": "You", "text": "That's great to hear. A strong team is one of the biggest assets any growing practice can have. Out of curiosity, what do you think has helped your team work so well together?"}, {"speaker": "Owner", "text": "We've built good systems over the years."}, {"speaker": "You", "text": "That makes sense. Even with great systems, are there areas that require a little more attention today than they did a year or two ago?"}, {"speaker": "Owner", "text": "Patient follow-up has definitely become more demanding."}, {"speaker": "You", "text": "I appreciate you sharing that. That's actually something we hear quite often from growing Med Spa owners. One of the things we provide to every Med Spa owner we speak with is a **complimentary business tool** called the **Revenue Leak Calculator**. It gives you a snapshot of where your practice stands today by estimating how things like cancellations, no-shows, scheduling gaps, and patient follow-up may be affecting the business. There's no cost and absolutely no obligation. It's simply designed to help owners understand where they are today and identify opportunities they may not have considered. Would you be open to taking a look?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "Perfect. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "Thank you. I'll send that over today. Once you've had a chance to review it, our Lead Strategist offers a complimentary 20-minute review to walk through your personalized results, answer your questions, and help you understand what the numbers mean for your practice. It's simply an opportunity to get more value from the calculator. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner", "text": "Thursday afternoon."}, {"speaker": "You", "text": "Perfect. I'll get that scheduled and send everything over shortly. Thank you again for taking the time to speak with me today. Have a wonderful rest of your day."}], "id": "great-team", "difficulty": "Intermediate", "duration": 6, "persona": "Owner", "gatekeeper": "Receptionist", "tag": "Owner Objection", "blurb": "The owner assumes you're recruiting and says they're happy with their staff."}, {"title": "Owner Says, \"We Already Have a VA\"", "objective": "Avoid discussing outsourcing, understand the owner's experience, introduce the Revenue Leak Calculator, and schedule a strategy call.", "situation": "The owner assumes you're calling about virtual assistants and tells you they already have one.", "turns": [{"speaker": "Receptionist", "text": "Thank you for calling. How may I help you?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First off, this isn't a sales call. I was hoping you could point me in the right direction. I wasn't sure who oversees the business side of the practice."}, {"speaker": "Receptionist", "text": "That would be our owner. One moment. *(Transferred.)*"}, {"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! My name is ______ with Avidus. Thank you for taking my call. And just to reassure you, this isn't a sales call. The reason I reached out is we've been speaking with Med Spa owners across the country to better understand how practices are growing and what they're experiencing as business continues to evolve. I wasn't sure if you'd be open to a brief conversation."}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "I appreciate it. How long have you been running the practice?"}, {"speaker": "Owner", "text": "About four years."}, {"speaker": "You", "text": "That's great. Congratulations on your growth. As the practice has expanded, what's been taking more of your attention lately?"}, {"speaker": "Owner", "text": "Well, we already have a VA helping us."}, {"speaker": "You", "text": "That's great to hear. Many growing practices add support as they expand. Out of curiosity, what prompted you to bring on additional support?"}, {"speaker": "Owner", "text": "We wanted to stay ahead of patient inquiries."}, {"speaker": "You", "text": "That makes a lot of sense. Has having that additional support helped in the areas you were hoping it would?"}, {"speaker": "Owner", "text": "For the most part, yes."}, {"speaker": "You", "text": "That's good to hear. As your practice continues to grow, are there any areas that you're still keeping a close eye on?"}, {"speaker": "Owner", "text": "Probably cancellations and making sure patients follow through with appointments."}, {"speaker": "You", "text": "I appreciate you sharing that. Those are actually two of the areas included in something we provide to every Med Spa owner we speak with. It's a **complimentary business tool** called the **Revenue Leak Calculator**. It gives you a snapshot of where your practice stands today by estimating how cancellations, no-shows, scheduling gaps, and patient follow-up may be affecting the business. There's no cost and no obligation. Many owners find it valuable because it gives them a clearer picture of where they are today\u2014even if they already have a strong team and good systems in place. Would you be open to taking a look?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "Perfect. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "I'll send that over this afternoon. After you've had a chance to review it, our Lead Strategist offers a complimentary 20-minute review to help Med Spa owners interpret their results and answer any questions. It's simply a conversation to help you get the most value from the calculator. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner", "text": "Friday morning."}, {"speaker": "You", "text": "Excellent. I'll reserve that time and send over the Revenue Leak Calculator along with your calendar invitation. Thank you again for your time today. I hope you have a wonderful day."}], "id": "already-have-va", "difficulty": "Intermediate", "duration": 6, "persona": "Owner", "gatekeeper": "Receptionist", "tag": "Owner Objection", "blurb": "The owner assumes this is about outsourcing and says they already have a VA."}, {"title": "Multi-Location Med Spa", "objective": "Build rapport with an owner managing multiple locations, understand how growth has changed the business, introduce the Revenue Leak Calculator, and schedule a strategy call with Eli.", "situation": "You've reached the owner of a multi-location Med Spa. These practices are typically more established and often have greater operational complexity.", "turns": [{"speaker": "Receptionist", "text": "Thank you for calling. How may I help you?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. First off, this isn't a sales call. I was hoping you could point me in the right direction. I wasn't sure who oversees the business side of the practice."}, {"speaker": "Receptionist", "text": "That would be our owner. One moment. *(Transferred.)*"}, {"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! My name is ______ with Avidus. Thank you for taking my call. And just to reassure you, this isn't a sales call. The reason I reached out is we've been having conversations with Med Spa owners about how practices continue to evolve as they grow. I noticed your practice has multiple locations, and I thought it would be valuable to hear about your experience. Would you have a couple of minutes?"}, {"speaker": "Owner", "text": "Sure."}, {"speaker": "You", "text": "I appreciate it. How many locations are you currently operating?"}, {"speaker": "Owner", "text": "Three."}, {"speaker": "You", "text": "Congratulations. Expanding to multiple locations is a significant accomplishment. What has been the biggest adjustment as you've continued to grow?"}, {"speaker": "Owner", "text": "Making sure every location delivers the same patient experience."}, {"speaker": "You", "text": "I can imagine. Consistency becomes even more important as the business grows. Are there any parts of the operation that require more attention today than when you only had one location?"}, {"speaker": "Owner", "text": "Patient communication and making sure appointments don't fall through the cracks."}, {"speaker": "You", "text": "That makes sense. Those are actually some of the most common conversations we're having with growing Med Spa owners. That's one of the reasons I reached out. At Avidus, we provide a **complimentary business tool** called the **Revenue Leak Calculator** to every Med Spa owner we speak with. It gives you a snapshot of where your practice stands today by estimating how cancellations, no-shows, scheduling gaps, and patient follow-up may be affecting the business. There's no cost and no obligation. It's simply designed to help owners better understand where they are today and identify opportunities they may not have considered. Would you be open to taking a look?"}, {"speaker": "Owner", "text": "Absolutely."}, {"speaker": "You", "text": "Perfect. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "Thank you. I'll send that over today. Once you've had a chance to review it, our Lead Strategist, offers a complimentary 20-minute review to walk through your personalized results and answer any questions. It's simply an opportunity to better understand what the numbers are telling you. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner", "text": "Thursday afternoon."}, {"speaker": "You", "text": "Perfect. I'll send over the calculator along with your calendar invitation shortly. Thank you again for your time today."}], "id": "multi-location", "difficulty": "Advanced", "duration": 7, "persona": "Owner", "gatekeeper": "Receptionist", "tag": "Complex Owner", "blurb": "A more established owner running three locations \u2014 greater complexity, higher stakes."}, {"title": "Practice Manager is the Decision Maker", "objective": "Determine whether the Practice Manager has authority to evaluate business opportunities and guide them toward the Revenue Leak Calculator and a strategy call.", "situation": "Instead of the owner, you're transferred to the Practice Manager, who oversees the daily operations.", "turns": [{"speaker": "Receptionist", "text": "Our Practice Manager handles those conversations. Let me transfer you."}, {"speaker": "Practice Manager", "text": "This is ______."}, {"speaker": "You", "text": "Hi! My name is ______ with Avidus. Thank you for taking my call. And just to reassure you, this isn't a sales call. The reason I reached out is we've been speaking with Med Spa leaders about how they're managing growth and the day-to-day operations of their practices. I wasn't sure if you'd be open to a brief conversation."}, {"speaker": "Practice Manager", "text": "Sure."}, {"speaker": "You", "text": "I appreciate it. How long have you been managing the practice?"}, {"speaker": "Practice Manager", "text": "About three years."}, {"speaker": "You", "text": "That's great. You've probably seen the practice grow quite a bit during that time."}, {"speaker": "Practice Manager", "text": "Definitely."}, {"speaker": "You", "text": "As you've continued to grow, what has required the most attention from an operational standpoint?"}, {"speaker": "Practice Manager", "text": "Mostly patient scheduling and making sure communication stays consistent."}, {"speaker": "You", "text": "That makes sense. Those are actually some of the common themes we've been hearing from practices that are growing. One of the things we provide to every Med Spa owner or practice leader we speak with is a **complimentary business tool** called the **Revenue Leak Calculator**. It gives you a snapshot of where the practice stands today by estimating how cancellations, no-shows, scheduling gaps, and patient follow-up may be affecting the business. There's no cost and no obligation. Would you be open to reviewing it?"}, {"speaker": "Practice Manager", "text": "Yes."}, {"speaker": "You", "text": "Perfect. What's the best email address for you? *(Collect email.)*"}, {"speaker": "You", "text": "Thank you. One quick question before I let you go\u2014 Would it make sense to include the owner when Eli walks through the results, or do you typically handle these conversations?"}, {"speaker": "Practice Manager", "text": "I'd like the owner involved."}, {"speaker": "You", "text": "Perfect. Let's find a time that works for both of you. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Practice Manager", "text": "Friday morning."}, {"speaker": "You", "text": "Excellent. I'll send the Revenue Leak Calculator and the meeting invitation shortly. Thank you again for your time."}], "id": "practice-manager", "difficulty": "Intermediate", "duration": 6, "persona": "Practice Manager", "gatekeeper": "Receptionist", "tag": "Alternate Contact", "blurb": "You're transferred to the Practice Manager instead of the owner \u2014 assess their authority."}, {"title": "Revenue Leak Calculator Follow-up \u2192 Appointment Booked", "objective": "Follow up after the Revenue Leak Calculator has been sent, discuss the owner's experience with it, and schedule a strategy call with Eli.", "situation": "The owner previously agreed to receive the Revenue Leak Calculator. You're calling a few days later to follow up.", "turns": [{"speaker": "Owner", "text": "Hello?"}, {"speaker": "You", "text": "Hi! This is ______ with Avidus. We spoke a few days ago, and I sent over the Revenue Leak Calculator. I just wanted to check in and see if you had a chance to look it over."}, {"speaker": "Owner", "text": "Yes, I did."}, {"speaker": "You", "text": "Great. I'm curious, what stood out to you the most?"}, {"speaker": "Owner", "text": "I didn't realize how much missed appointments could impact revenue."}, {"speaker": "You", "text": "That's something we hear quite often. The calculator is meant to give owners a clearer picture of where they are today so they can make informed business decisions. Were there any results that surprised you?"}, {"speaker": "Owner", "text": "The patient follow-up section."}, {"speaker": "You", "text": "I appreciate you sharing that. That's exactly why Eli likes to personally review the results with Med Spa owners. He'll help put the numbers into context, answer your questions, and discuss what they could mean specifically for your practice. It's not a sales presentation. It's simply a complimentary strategy conversation designed to help you get the most value from the calculator. Would afternoon or morning work better for you? (Check the available schedule in Calendly) https://api.leadconnectorhq.com/widget/bookings/medspastratcall"}, {"speaker": "Owner", "text": "Friday morning."}, {"speaker": "You", "text": "Perfect. I'll reserve that time for you. You'll receive a calendar invitation shortly with all the meeting details. If any questions come up before then, don't hesitate to reach out. Thank you again for taking the time to complete the Revenue Leak Calculator, and I look forward to hearing how the conversation with Eli goes. Have a wonderful day."}], "id": "followup-booked", "difficulty": "Beginner", "duration": 4, "persona": "Owner", "gatekeeper": null, "tag": "Follow-up Call", "blurb": "A warm follow-up call to an owner who already received the Revenue Leak Calculator."}], "objections": [{"title": "\"I'm Not Interested\"", "similar": ["We're all set.", "I'm good.", "We don't need anything.", "We're happy with what we have.", "Everything's working fine."], "meaning": "\"I don't see enough value yet.\"", "response": "I completely understand, Doctor.\nJust so I don't make assumptions, can I ask what makes you feel it's not relevant today?\n*(Pause and listen.)*\nIf they mention things are going well:\nThat's great to hear.\nOut of curiosity, what's been working particularly well for your practice lately?", "transition_calculator": "It sounds like you've built a strong operation already. We actually have a Revenue Leak Calculator that gives Med Spa owners a personalized look at how their operations may be impacting revenue. It's meant to provide insights, not a sales pitch.\nWould you be open to taking a look?", "transition_booking": "Based on what you've shared, I think you'd get more value from a brief strategy conversation with our Lead Strategist. He works exclusively with Med Spa owners to identify operational opportunities.\nWould afternoons or mornings work better?", "transition": ""}, {"title": "\"I'm Too Busy\"", "similar": ["I'm walking into a patient.", "I only have a minute.", "Call me later.", "This isn't a good time."], "meaning": "\"I can't talk right now.\"", "response": "Absolutely, I completely understand.\nI don't want to catch you at a bad time.\nWhen would be better for a brief conversation?", "transition_calculator": "", "transition_booking": "", "transition": "Perfect. I'll keep it brief, and if it makes sense after we talk, I'll either send over the Revenue Leak Calculator or, if it's more appropriate, we can schedule a conversation with our Lead Strategist."}, {"title": "\"Just Email Me\"", "similar": ["Send me information.", "Send your website.", "I'll look at it later."], "meaning": "\"Give me something valuable before I invest more time.\"", "response": "Absolutely.\nBefore I send anything over, may I ask one quick question so I send you something that's actually relevant?\n*(Ask one discovery question.)*", "transition_calculator": "Based on what you've shared, I think our Revenue Leak Calculator would be much more useful than a generic brochure.\nWhat's the best email address for you?", "transition_booking": "Once you've had a chance to review it, we can set up a short strategy call with our Lead Strategist to discuss your results and answer any questions.", "transition": ""}, {"title": "\"We Already Have Someone\"", "similar": ["We already have staff.", "We already have a VA.", "We already have a BPO.", "We already have a consultant."], "meaning": "\"We already have support.\"", "response": "That's great to hear.\nOut of curiosity, what areas are they primarily helping you with?\n*(Listen.)*\nAs your practice has grown, have any new operational priorities come up since you started working with them?", "transition_calculator": "That's exactly why many owners find the Revenue Leak Calculator helpful. It highlights operational opportunities that may not have been obvious as the business has evolved.\nWould you be open to me sending that over?", "transition_booking": "It sounds like you've already built a strong foundation. our Lead Strategist could share how other growing Med Spas have addressed similar operational challenges.\nWould you be available for a brief strategy call this week?", "transition": ""}, {"title": "\"We're Not Hiring\"", "similar": ["We're fully staffed.", "We don't need employees."], "meaning": "\"They think this is a recruiting call.\"", "response": "I appreciate you letting me know.\nThis actually isn't about hiring. I was hoping to learn a little more about how the practice has been growing operationally.", "transition_calculator": "", "transition_booking": "", "transition": "Continue discovery, then introduce the Revenue Leak Calculator if appropriate. If the conversation uncovers meaningful challenges, transition to scheduling our Lead Strategist."}, {"title": "\"We Don't Outsource\"", "similar": ["Everything stays in-house.", "We don't use overseas teams."], "meaning": "\"They assume you're selling outsourced labor.\"", "response": "I completely understand.\nMy reason for reaching out today wasn't actually to discuss outsourcing. I simply wanted to learn more about your practice and see whether anything we do would even be relevant.", "transition_calculator": "Based on what you've shared, I think you'd find the Revenue Leak Calculator valuable because it focuses on operational performance rather than staffing.", "transition_booking": "If you'd like to explore those operational opportunities further, I'd be happy to schedule a brief strategy call with our Lead Strategist.", "transition": ""}, {"title": "\"No Budget\"", "similar": ["Too expensive.", "We're cutting costs.", "Maybe next year."], "meaning": "\"They don't yet see enough value.\"", "response": "I understand.\nOut of curiosity, is it strictly a budget decision, or is it more about priorities right now?", "transition_calculator": "The calculator can help quantify whether there are operational opportunities worth exploring before making any investment.", "transition_booking": "If it looks like there's meaningful upside, our Lead Strategist can walk you through the findings so you can determine whether it makes sense to take any action.", "transition": ""}, {"title": "\"I'm Not the Right Person\"", "similar": ["The owner handles that.", "Corporate decides.", "Practice Manager handles it.", "We're a franchise."], "meaning": "\"Someone else makes this decision.\"", "response": "Thank you for letting me know.\nWho would be the best person to speak with regarding the operational side of the practice?", "transition_calculator": "", "transition_booking": "", "transition": "Gather the decision maker's name, best callback time, and, if appropriate, an email address so you can continue the conversation with the right person."}, {"title": "\"Not Right Now\"", "similar": ["Call me next month.", "Follow up later.", "Maybe after the holidays.", "Circle back."], "meaning": "\"The timing isn't right.\"", "response": "Absolutely.\nJust so I follow up at the right time, is there something specific you're waiting on, or is it simply not a priority at the moment?", "transition_calculator": "I'd be happy to send you the Revenue Leak Calculator in the meantime so you'll have something useful to review before we reconnect.", "transition_booking": "Once the timing is better, we can schedule a brief conversation with our Lead Strategist to discuss any questions that come up.", "transition": ""}, {"title": "\"I Need to Think About It\"", "similar": ["Let me review it.", "Let me discuss it with my team."], "meaning": "\"They're interested but not ready to commit.\"", "response": "Absolutely.\nBefore I let you go, what would you want to feel confident about before deciding on the next step?\n*(Listen.)*", "transition_calculator": "Why don't I send over the Revenue Leak Calculator, and you can review it at your convenience? That way, our next conversation can be much more productive.", "transition_booking": "After you've reviewed it, I'd be happy to schedule a 20-minute strategy session with our Lead Strategist to answer your questions and discuss the results. Would early or later next week work better?", "transition": ""}], "scorecard": {"formTitle": "Med Spa Lead Generation QA Form", "formVersion": "v1.0", "campaign": "Outbound", "passingScore": 70, "guidelines": ["Passing score is 70% or higher unless a critical item is failed.", "Compliance score measures required process, documentation, and CRM/Asana accuracy.", "Performance score measures communication quality, call control, discovery, objection handling, and conversion behavior.", "Critical items must be rated Yes or Not Applicable. Any critical item rated No results in FAILED - Critical.", "Use Not Applicable only when the criterion genuinely did not apply to the evaluated interaction."], "sections": [{"name": "Pre-Call Preparation", "items": [{"id": "precall_owner_researched", "criteria": "Owner researched", "description": "Rep reviewed available information about the owner or decision-maker before the call.", "type": "Compliance"}, {"id": "precall_asana_update", "criteria": "Asana Update", "description": "CRM was reviewed and updated before/after outreach if necessary.", "type": "Compliance"}]}, {"name": "Gatekeeper Handling", "items": [{"id": "gk_used_owner_name", "criteria": "Used owner name confidently", "description": "Rep confidently referenced the owner, decision-maker or gatekeeper by name.", "type": "Performance"}, {"id": "gk_tone_of_voice", "criteria": "Tone of voice", "description": "Rep maintained a warm, friendly, upbeat, and optimistic tone throughout the interaction, ensuring the conversation sounded genuine, engaging, and not overly scripted. Rep remained unshakable in maintaining this positive tone regardless of the prospect's responses or objections.", "type": "Performance"}, {"id": "gk_positioned_business_call", "criteria": "Positioned as business/revenue call", "description": "Rep framed the call as business growth or revenue-related.", "type": "Performance"}, {"id": "gk_no_admin_va_staffing", "criteria": "Did NOT mention admin/VA/staffing", "description": "Rep avoided prohibited terms related to outsourcing or staffing support.", "type": "Critical", "critical": true}, {"id": "gk_callback_collection", "criteria": "Attempted callback/contact collection", "description": "Rep attempted to gather callback details or alternate contact information.", "type": "Performance"}, {"id": "gk_avoided_overexplaining", "criteria": "Avoided overexplaining", "description": "Rep kept responses concise and avoided unnecessary details.", "type": "Performance"}]}, {"name": "Owner Conversation Quality", "items": [{"id": "ocq_strong_opener", "criteria": "Strong opener used", "description": "Rep opened the conversation clearly and professionally to gain attention.", "type": "Performance"}, {"id": "ocq_permission_transition", "criteria": "Permission-based transition", "description": "Rep respectfully asked permission before transitioning into the discussion.", "type": "Performance"}, {"id": "ocq_proper_hook", "criteria": "Proper hook selected", "description": "Rep used an appropriate value-driven hook relevant to the practice.", "type": "Performance"}, {"id": "ocq_active_listening", "criteria": "Active listening demonstrated", "description": "Rep acknowledged responses and adapted naturally during the conversation identifying and acting on buying interest or engagement signals.", "type": "Performance"}, {"id": "ocq_not_pitch_early", "criteria": "Did not pitch too early", "description": "Rep focused on discovery before presenting solutions or offers.", "type": "Performance"}]}, {"name": "Process Compliance", "items": [{"id": "pc_calculator_offered", "criteria": "Calculator offered appropriately", "description": "Rep introduced the calculator or value tool at the correct stage.", "type": "Compliance"}, {"id": "pc_booking_ask", "criteria": "Booking ask delivered naturally", "description": "Rep transitioned smoothly into the booking request or CTA.", "type": "Performance"}]}, {"name": "Booking & Conversion", "items": [{"id": "bc_clear_cta", "criteria": "Clear CTA used", "description": "Rep delivered a direct and understandable call-to-action, clearly explaining next steps and booking expectations.", "type": "Performance"}, {"id": "bc_email_captured", "criteria": "Email captured correctly", "description": "Rep accurately collected and confirmed the prospect's email address.", "type": "Compliance"}, {"id": "bc_objections_handled", "criteria": "Objections handled correctly", "description": "Rep addressed concerns professionally and according to process and provided appropriate rebuttals when applicable.", "type": "Performance"}]}, {"name": "CRM & Documentation", "items": [{"id": "crm_contact_verified", "criteria": "Contact information verified", "description": "Rep verified in the call that the lead's phone number, email address, or other contact details were accurate, when applicable.", "type": "Critical", "critical": true}, {"id": "crm_accuracy", "criteria": "CRM Accuracy", "description": "Rep accurately recorded the final result of the call in Asana - notes were complete, correct tags applied, and lead stage updated.", "type": "Compliance"}, {"id": "crm_followup_scheduled", "criteria": "Follow-up scheduled", "description": "Required follow-up actions or reminders were properly scheduled.", "type": "Compliance"}]}]}};
+
+let KB = null;               // active knowledge base (default or admin-replaced)
+let KB_SOURCES = { conversation: 'builtin', objection: 'builtin', scorecard: 'builtin' };
+
+/* ---------------- IndexedDB ---------------- */
+const DB_NAME = 'coldcall_trainer_db';
+const DB_VERSION = 1;
+let dbInstance = null;
+
+function openDB(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('calls')) {
+        const store = db.createObjectStore('calls', { keyPath: 'id' });
+        store.createIndex('scenarioId', 'scenarioId', { unique: false });
+        store.createIndex('date', 'date', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('meta')) {
+        db.createObjectStore('meta', { keyPath: 'key' });
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function idbPut(store, value){
+  return new Promise((resolve, reject) => {
+    const tx = dbInstance.transaction(store, 'readwrite');
+    tx.objectStore(store).put(value);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+function idbGet(store, key){
+  return new Promise((resolve, reject) => {
+    const tx = dbInstance.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+function idbGetAll(store){
+  return new Promise((resolve, reject) => {
+    const tx = dbInstance.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+function idbDelete(store, key){
+  return new Promise((resolve, reject) => {
+    const tx = dbInstance.transaction(store, 'readwrite');
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+/* ---------------- Utilities ---------------- */
+function uid(){ return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8); }
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const m = Math.floor(sec/60), s = sec%60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function fmtDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) + ' · ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+}
+function slug(s){ return s.replace(/[^a-z0-9]+/gi,'').slice(0,20); }
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+function toast(msg, isErr){
+  const t = document.createElement('div');
+  t.className = 'toast' + (isErr ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 3400);
+}
+function initials(name){
+  return (name||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+}
+
+/* ---------------- App State ---------------- */
+const state = {
+  screen: 'library',
+  calls: [],
+  activeCallReplayId: null,
+  replayTab: 'transcript',
+  pendingScenarioId: null
+};
+
+/* ---------------- Claude API bridge ----------------
+   Calls go to our own /api/claude serverless function, which holds the
+   Anthropic API key server-side. The browser never sees the key. */
+async function callClaude(messages, system, maxTokens){
+  const resp = await fetch('/api/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ system, messages, max_tokens: maxTokens || 1000 })
+  });
+  if (!resp.ok){
+    const errText = await resp.text().catch(()=> '');
+    throw new Error('API error ' + resp.status + (errText ? ': ' + errText : ''));
+  }
+  const data = await resp.json();
+  const textBlocks = (data.content || []).filter(b => b.type === 'text').map(b => b.text);
+  return textBlocks.join('\n');
+}
+function stripFence(s){
+  return s.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```\s*$/,'').trim();
+}
+
+/* ---------------- Speech: TTS ---------------- */
+let voicesCache = [];
+function loadVoices(){
+  return new Promise(resolve => {
+    let v = speechSynthesis.getVoices();
+    if (v.length) { voicesCache = v; resolve(v); return; }
+    speechSynthesis.onvoiceschanged = () => {
+      voicesCache = speechSynthesis.getVoices();
+      resolve(voicesCache);
+    };
+    setTimeout(()=>{ voicesCache = speechSynthesis.getVoices(); resolve(voicesCache); }, 800);
+  });
+}
+function pickVoice(personaSeed){
+  if (!voicesCache.length) return null;
+  const enVoices = voicesCache.filter(v => v.lang && v.lang.startsWith('en'));
+  const pool = enVoices.length ? enVoices : voicesCache;
+  let h = 0; for (const c of personaSeed) h = (h*31 + c.charCodeAt(0)) >>> 0;
+  return pool[h % pool.length];
+}
+function speak(text, personaSeed){
+  return new Promise(resolve => {
+    if (!('speechSynthesis' in window)) { resolve(); return; }
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const v = pickVoice(personaSeed);
+    if (v) utter.voice = v;
+    utter.rate = 1.0; utter.pitch = 1.0;
+    utter.onend = resolve;
+    utter.onerror = resolve;
+    speechSynthesis.speak(utter);
+  });
+}
+
+/* ---------------- Speech: STT ---------------- */
+function getRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const rec = new SR();
+  rec.lang = 'en-US';
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  return rec;
+}
+
+/* =========================================================
+   CALL ENGINE
+   ========================================================= */
+const CallEngine = {
+  scenario: null,
+  turns: [],           // {speaker, text, ts, role: 'ai'|'you'}
+  startedAt: null,
+  timerHandle: null,
+  elapsedSec: 0,
+  phase: 'gatekeeper',  // gatekeeper | decisionmaker
+  activePersonaName: null,
+  emotion: 'neutral',
+  recognition: null,
+  listening: false,
+  muted: false,
+  aiSpeaking: false,
+  mediaRecorder: null,
+  audioChunks: [],
+  micStream: null,
+  ended: false,
+  attemptNumber: 1,
+
+  async start(scenarioId){
+    this.scenario = KB.scenarios.find(s => s.id === scenarioId);
+    if (!this.scenario) { toast('Scenario not found', true); return; }
+    this.turns = [];
+    this.elapsedSec = 0;
+    this.ended = false;
+    this.muted = false;
+    this.phase = this.scenario.gatekeeper ? 'gatekeeper' : 'decisionmaker';
+    this.activePersonaName = this.scenario.gatekeeper || this.scenario.persona;
+    this.emotion = 'neutral';
+
+    const priorAttempts = state.calls.filter(c => c.scenarioId === scenarioId).length;
+    this.attemptNumber = priorAttempts + 1;
+
+    state.screen = 'call';
+    render();
+
+    await loadVoices();
+    this.startTimer();
+    await this.setupMic();
+
+    // Opening line — verbatim from the imported conversation library
+    const opening = this.scenario.turns[0];
+    this.activePersonaName = opening.speaker;
+    this.pushTurn(opening.speaker, opening.text, 'ai');
+    this.emotion = 'neutral';
+    renderCallDynamic();
+    this.aiSpeaking = true; renderCallDynamic();
+    await speak(opening.text, this.scenario.id + opening.speaker);
+    this.aiSpeaking = false; renderCallDynamic();
+    this.startListening();
+  },
+
+  async setupMic(){
+    try{
+      this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.audioChunks = [];
+      const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+      this.mediaRecorder = new MediaRecorder(this.micStream, mime ? {mimeType: mime} : undefined);
+      this.mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) this.audioChunks.push(e.data); };
+      this.mediaRecorder.start();
+    } catch(err){
+      console.warn('Mic unavailable', err);
+      toast('Microphone access was not granted — voice input is disabled for this call.', true);
+    }
+  },
+
+  startTimer(){
+    this.startedAt = Date.now();
+    this.timerHandle = setInterval(() => {
+      this.elapsedSec = Math.floor((Date.now() - this.startedAt)/1000);
+      const el = document.getElementById('callTimer');
+      if (el) el.textContent = fmtTime(this.elapsedSec);
+    }, 1000);
+  },
+  stopTimer(){ clearInterval(this.timerHandle); },
+
+  pushTurn(speaker, text, role){
+    this.turns.push({ speaker, text, ts: this.elapsedSec, role });
+  },
+
+  startListening(){
+    if (this.ended || this.muted) return;
+    const rec = getRecognition();
+    if (!rec) { toast('Speech recognition is not supported in this browser. Try Chrome desktop.', true); return; }
+    this.recognition = rec;
+    this.listening = true;
+    renderCallDynamic();
+    let finalText = '';
+    rec.onresult = (e) => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++){
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      const liveEl = document.getElementById('liveCaption');
+      if (liveEl) liveEl.textContent = interim ? ('"' + interim + '"') : '';
+    };
+    rec.onerror = () => { this.listening = false; renderCallDynamic(); };
+    rec.onend = async () => {
+      this.listening = false;
+      const liveEl = document.getElementById('liveCaption');
+      if (liveEl) liveEl.textContent = '';
+      renderCallDynamic();
+      if (finalText.trim() && !this.ended){
+        this.pushTurn('You', finalText.trim(), 'you');
+        renderCallDynamic();
+        await this.getAiResponse(finalText.trim());
+      } else if (!this.ended && !this.muted){
+        this.startListening();
+      }
+    };
+    try{ rec.start(); } catch(e){ this.listening = false; }
+  },
+
+  stopListening(){
+    if (this.recognition){ try{ this.recognition.stop(); }catch(e){} }
+    this.listening = false;
+  },
+
+  buildSystemPrompt(){
+    const sc = this.scenario;
+    const objSummaries = KB.objections.map(o =>
+      `- "${o.title}" (also phrased as: ${o.similar.slice(0,3).join('; ')}) — underlying meaning: ${o.meaning}`
+    ).join('\n');
+
+    return `You are role-playing as a customer persona in a cold-call sales training simulator. You are speaking on the phone with a trainee who works for "Avidus," a company that helps Med Spa owners with lead generation and revenue growth, via a complimentary tool called the Revenue Leak Calculator and a strategy call with their Lead Strategist, Eli.
+
+SCENARIO: "${sc.title}"
+Situation: ${sc.situation}
+Coaching objective for the trainee: ${sc.objective}
+
+You currently play the persona: ${this.activePersonaName}${sc.gatekeeper ? ` (the call may involve a gatekeeper "${sc.gatekeeper}" before reaching the decision maker "${sc.persona}")` : ''}.
+
+REFERENCE CONVERSATION (for tone and realism only — do NOT read it verbatim or follow it as a fixed script; the trainee will not say the same lines, so you must respond naturally and dynamically to whatever they actually say):
+${sc.turns.map(t => `${t.speaker}: ${t.text}`).join('\n')}
+
+OBJECTION LIBRARY (introduce one of these naturally and in your own words if it fits the moment — never read it word-for-word, and don't force more than one or two per call):
+${objSummaries}
+
+RULES — follow strictly:
+1. Stay completely in character as ${this.activePersonaName}. Never say you are an AI, a simulation, or a language model, under any circumstance.
+2. Never coach, evaluate, or break the fourth wall. You are a busy, real person on a phone call — not a teaching assistant.
+3. Keep responses short and natural, like real phone speech — usually 1 to 3 sentences. Avoid long monologues.
+4. Show realistic human behavior: hesitation, a touch of skepticism or warmth depending on persona, follow-up questions, occasional mild interruption energy (e.g. trailing off, "hang on—", "sorry, go ahead").
+5. If a gatekeeper persona is active and the trainee has reasonably explained who they're trying to reach and why, you may transfer the call to the decision maker (${sc.persona}) by setting "phase_change" to true — the decision maker then answers with something like "Hello?" or "This is ___."
+6. Adapt to whatever the trainee actually says — if they go off-script, respond like a real person would, while staying broadly consistent with the scenario.
+7. Never repeat the same phrasing twice in a call — vary your language.
+8. Do not literally reproduce the "Recommended Response" or "Transition" scripts from the objection library — those are guidance for the TRAINEE, not lines for you to say.
+
+Respond with STRICT JSON only, no markdown fences, no commentary, in exactly this shape:
+{"speaker":"<persona name currently speaking, e.g. Receptionist or Owner or Practice Manager>","text":"<your spoken line, natural phone speech>","phase_change":<true or false — true only if a gatekeeper is transferring the call to the decision maker THIS turn>,"emotion":"<one of: neutral, friendly, hesitant, busy, skeptical, warming-up, curious, rushed>","objection_used":"<the exact title of an objection from the library if you just raised one this turn, else null>"}`;
+  },
+
+  async getAiResponse(userText){
+    this.aiSpeaking = true;
+    renderCallDynamic();
+    try{
+      const system = this.buildSystemPrompt();
+      const history = this.turns.map(t => ({
+        role: t.role === 'you' ? 'user' : 'assistant',
+        content: t.role === 'you' ? t.text : JSON.stringify({speaker:t.speaker, text:t.text})
+      }));
+      const raw = await callClaude(history, system, 400);
+      let parsed;
+      try{ parsed = JSON.parse(stripFence(raw)); }
+      catch(e){ parsed = { speaker: this.activePersonaName, text: stripFence(raw), phase_change: false, emotion: 'neutral', objection_used: null }; }
+
+      if (parsed.phase_change && this.phase === 'gatekeeper'){
+        this.phase = 'decisionmaker';
+        this.activePersonaName = this.scenario.persona;
+      } else {
+        this.activePersonaName = parsed.speaker || this.activePersonaName;
+      }
+      this.emotion = parsed.emotion || 'neutral';
+      this.pushTurn(this.activePersonaName, parsed.text, 'ai');
+      renderCallDynamic();
+      await speak(parsed.text, this.scenario.id + this.activePersonaName);
+    } catch(err){
+      console.error(err);
+      toast('Could not reach the AI customer — check your connection.', true);
+    }
+    this.aiSpeaking = false;
+    renderCallDynamic();
+    if (!this.ended && !this.muted) this.startListening();
+  },
+
+  toggleMute(){
+    this.muted = !this.muted;
+    if (this.muted) this.stopListening();
+    else if (!this.aiSpeaking) this.startListening();
+    renderCallDynamic();
+  },
+
+  async end(){
+    if (this.ended) return;
+    this.ended = true;
+    this.stopTimer();
+    this.stopListening();
+    speechSynthesis.cancel();
+    let audioBlob = null;
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive'){
+      audioBlob = await new Promise(resolve => {
+        this.mediaRecorder.onstop = () => resolve(new Blob(this.audioChunks, {type: this.audioChunks[0]?.type || 'audio/webm'}));
+        this.mediaRecorder.stop();
+      });
+    }
+    if (this.micStream) this.micStream.getTracks().forEach(t => t.stop());
+
+    const callRecord = {
+      id: uid(),
+      scenarioId: this.scenario.id,
+      scenarioTitle: this.scenario.title,
+      difficulty: this.scenario.difficulty,
+      date: new Date().toISOString(),
+      durationSec: this.elapsedSec,
+      transcript: this.turns,
+      audioBlob: audioBlob,
+      attemptNumber: this.attemptNumber,
+      evaluation: null,
+      overallScore: null,
+      evaluating: true
+    };
+    await idbPut('calls', callRecord);
+    state.calls = await idbGetAll('calls');
+
+    state.screen = 'evaluating';
+    state.activeCallReplayId = callRecord.id;
+    render();
+
+    try{
+      const evaluation = await evaluateCall(callRecord);
+      callRecord.evaluation = evaluation;
+      callRecord.overallScore = evaluation.overallPercent;
+      callRecord.evaluating = false;
+      await idbPut('calls', callRecord);
+      state.calls = await idbGetAll('calls');
+      state.screen = 'evaluation';
+      render();
+    } catch(err){
+      console.error(err);
+      toast('Evaluation failed — you can retry from the Replay Center.', true);
+      callRecord.evaluating = false;
+      await idbPut('calls', callRecord);
+      state.calls = await idbGetAll('calls');
+      state.screen = 'library';
+      render();
+    }
+  }
+};
+
+/* =========================================================
+   EVALUATION ENGINE
+   ========================================================= */
+async function evaluateCall(callRecord){
+  const sc = KB.scorecard;
+  const transcriptText = callRecord.transcript.map((t,i) => `[${i}] ${t.speaker}: ${t.text}`).join('\n');
+  const scorecardSpec = sc.sections.map(section => ({
+    section: section.name,
+    items: section.items.map(it => ({ id: it.id, criteria: it.criteria, description: it.description, type: it.type, critical: !!it.critical }))
+  }));
+
+  const system = `You are a Quality Assurance evaluator for outbound cold-calling at a Med Spa lead-generation company. You evaluate a completed practice roleplay call transcript strictly against the ONLY the provided QA scorecard criteria. Do not invent categories that are not in the scorecard. Score honestly and specifically, always referencing exact lines from the transcript (by quoting a short exact phrase, under 12 words, from the bracketed transcript lines) wherever you make a claim about what did or didn't happen.
+
+Scoring rules:
+- Each item must be rated "Yes", "No", or "NA" (Not Applicable — use only when the criterion genuinely could not apply to this call).
+- Critical items rated "No" mean the call automatically fails regardless of percentage score.
+- Passing score is 70% or higher (excluding NA items from the denominator) unless a critical item failed.
+- Compliance items measure required process/documentation/CRM accuracy. Performance items measure communication quality, call control, discovery, objection handling, and conversion behavior.
+
+Respond with STRICT JSON only, no markdown fences, in exactly this shape:
+{
+  "overallPercent": <number 0-100>,
+  "passed": <true|false>,
+  "criticalFailed": <true|false>,
+  "compliancePercent": <number 0-100>,
+  "performancePercent": <number 0-100>,
+  "sections": [
+    {"section":"<section name>","items":[{"id":"<item id>","rating":"Yes|No|NA","comment":"<one short sentence, cite a transcript quote under 12 words if relevant, else brief rationale>"}]}
+  ],
+  "strengths": ["<specific strength citing what the trainee actually said or did>", "..."],
+  "improvements": ["<specific area for improvement, concrete and actionable>", "..."],
+  "missedOpportunities": ["<specific moment in the call where a better move was available>", "..."],
+  "coaching": ["<direct coaching recommendation>", "..."],
+  "suggestedResponses": [{"moment":"<what the customer said, short quote>","insteadSay":"<a stronger alternative line for the trainee to have said>"}]
+}
+
+Scorecard (the ONLY valid criteria — use these exact ids):
+${JSON.stringify(scorecardSpec)}`;
+
+  const userMsg = `Scenario: "${callRecord.scenarioTitle}" (difficulty: ${callRecord.difficulty})
+Call duration: ${fmtTime(callRecord.durationSec)}
+
+Full transcript:
+${transcriptText}
+
+Evaluate this call now using only the scorecard above. Return the JSON object only.`;
+
+  const raw = await callClaude([{role:'user', content: userMsg}], system, 3000);
+  const parsed = JSON.parse(stripFence(raw));
+  return parsed;
+}
+
+/* =========================================================
+   RENDER: ROOT / NAV
+   ========================================================= */
+async function boot(){
+  dbInstance = await openDB();
+  const kbMeta = await idbGet('meta', 'kb_override');
+  if (kbMeta && kbMeta.value) {
+    KB = kbMeta.value;
+    KB_SOURCES = kbMeta.sources || KB_SOURCES;
+  } else {
+    KB = DEFAULT_KB;
+  }
+  state.calls = await idbGetAll('calls');
+  state.calls.sort((a,b) => new Date(b.date) - new Date(a.date));
+  render();
+}
+
+function setScreen(s){ state.screen = s; render(); window.scrollTo(0,0); }
+
+function render(){
+  const root = document.getElementById('root');
+  root.innerHTML = `
+    ${renderHeader()}
+    <main id="mainArea">${renderScreen()}</main>
+  `;
+  attachGlobalHandlers();
+  if (state.screen === 'call') afterCallRender();
+}
+
+function renderCallDynamic(){
+  const mainArea = document.getElementById('mainArea');
+  if (!mainArea) return;
+  mainArea.innerHTML = renderScreen();
+  afterCallRender();
+}
+
+function renderHeader(){
+  const tabs = [
+    ['library','Library'],
+    ['replay','Replay Center'],
+    ['dashboard','Dashboard'],
+    ['admin','Admin']
+  ];
+  return `
+  <header class="shell-header">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text"><b>Cold Call Coach</b><span>AI Voice Role Play Trainer</span></div>
+    </div>
+    <nav class="nav-tabs">
+      ${tabs.map(([id,label]) => `<button class="nav-tab ${state.screen===id?'active':''}" data-nav="${id}">${label}</button>`).join('')}
+    </nav>
+    <div class="header-right">
+      <div class="kb-pill"><span class="dot"></span>Local storage · this device only</div>
+    </div>
+  </header>`;
+}
+
+function renderScreen(){
+  switch(state.screen){
+    case 'library': return renderLibrary();
+    case 'call': return renderCall();
+    case 'evaluating': return renderEvaluating();
+    case 'evaluation': return renderEvaluation();
+    case 'replay': return renderReplay();
+    case 'dashboard': return renderDashboard();
+    case 'admin': return renderAdmin();
+    default: return renderLibrary();
+  }
+}
+
+function attachGlobalHandlers(){
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    el.onclick = () => setScreen(el.getAttribute('data-nav'));
+  });
+  document.querySelectorAll('[data-start-scenario]').forEach(el => {
+    el.onclick = () => CallEngine.start(el.getAttribute('data-start-scenario'));
+  });
+  document.querySelectorAll('[data-open-replay]').forEach(el => {
+    el.onclick = () => { state.activeCallReplayId = el.getAttribute('data-open-replay'); state.replayTab='transcript'; render(); };
+  });
+  document.querySelectorAll('[data-replay-tab]').forEach(el => {
+    el.onclick = () => { state.replayTab = el.getAttribute('data-replay-tab'); render(); };
+  });
+  document.querySelectorAll('[data-delete-call]').forEach(el => {
+    el.onclick = async (e) => {
+      e.stopPropagation();
+      if (!confirm('Delete this recording, transcript, and evaluation? This cannot be undone.')) return;
+      await idbDelete('calls', el.getAttribute('data-delete-call'));
+      state.calls = await idbGetAll('calls');
+      state.calls.sort((a,b)=> new Date(b.date)-new Date(a.date));
+      if (state.activeCallReplayId === el.getAttribute('data-delete-call')) state.activeCallReplayId = null;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-download-transcript]').forEach(el => {
+    el.onclick = () => {
+      const call = state.calls.find(c=>c.id===el.getAttribute('data-download-transcript'));
+      if (!call) return;
+      const lines = call.transcript.map(t => `[${fmtTime(t.ts)}] ${t.speaker}: ${t.text}`).join('\n');
+      const blob = new Blob([lines], {type:'text/plain'});
+      downloadBlob(blob, `${dateStamp(call.date)}_${slug(call.scenarioTitle)}_Attempt${String(call.attemptNumber).padStart(2,'0')}_transcript.txt`);
+    };
+  });
+  document.querySelectorAll('[data-download-audio]').forEach(el => {
+    el.onclick = () => {
+      const call = state.calls.find(c=>c.id===el.getAttribute('data-download-audio'));
+      if (!call || !call.audioBlob) { toast('No audio recording was captured for this call.', true); return; }
+      downloadBlob(call.audioBlob, `${dateStamp(call.date)}_${slug(call.scenarioTitle)}_Attempt${String(call.attemptNumber).padStart(2,'0')}.webm`);
+    };
+  });
+  const retryBtn = document.getElementById('retryEvalBtn');
+  if (retryBtn) retryBtn.onclick = async () => {
+    const call = state.calls.find(c=>c.id===state.activeCallReplayId);
+    if (!call) return;
+    retryBtn.disabled = true; retryBtn.innerHTML = `<span class="spin"></span> Evaluating…`;
+    try{
+      const evaluation = await evaluateCall(call);
+      call.evaluation = evaluation; call.overallScore = evaluation.overallPercent;
+      await idbPut('calls', call);
+      state.calls = await idbGetAll('calls');
+      render();
+    } catch(e){ toast('Evaluation failed again — please try later.', true); render(); }
+  };
+}
+
+function dateStamp(iso){ return new Date(iso).toISOString().slice(0,10); }
+function afterCallRender(){}
+
+/* =========================================================
+   SCREEN: LIBRARY
+   ========================================================= */
+function renderLibrary(){
+  const totalCalls = state.calls.length;
+  const scored = state.calls.filter(c=>c.overallScore!=null);
+  const avg = scored.length ? Math.round(scored.reduce((a,c)=>a+c.overallScore,0)/scored.length) : null;
+  const best = scored.length ? Math.max(...scored.map(c=>c.overallScore)) : null;
+  const scenarioCount = KB.scenarios.length;
+
+  return `
+    <h1 class="page-title">Scenario Library</h1>
+    <p class="page-sub">Pick a scenario to start a live voice practice call. Every card starts a full simulated phone conversation with the AI customer.</p>
+
+    <div class="stat-row">
+      <div class="stat-card"><div class="label">Total Calls</div><div class="value">${totalCalls}</div></div>
+      <div class="stat-card"><div class="label">Average Score</div><div class="value">${avg!=null? avg+'<small>%</small>' : '—'}</div></div>
+      <div class="stat-card"><div class="label">Best Score</div><div class="value">${best!=null? best+'<small>%</small>' : '—'}</div></div>
+      <div class="stat-card"><div class="label">Scenarios Loaded</div><div class="value">${scenarioCount}</div></div>
+    </div>
+
+    <div class="section-label"><h2>All Scenarios</h2><div class="line"></div></div>
+    <div class="scenario-grid">
+      ${KB.scenarios.map(s => renderScenarioCard(s)).join('')}
+    </div>
+  `;
+}
+
+function renderScenarioCard(s){
+  const attempts = state.calls.filter(c=>c.scenarioId===s.id).length;
+  return `
+    <div class="scenario-card" data-start-scenario="${s.id}">
+      ${attempts>0 ? `<div class="attempt-badge">${attempts} attempt${attempts>1?'s':''}</div>` : ''}
+      <span class="tag">${escapeHtml(s.tag)}</span>
+      <h3>${escapeHtml(s.title)}</h3>
+      <p>${escapeHtml(s.blurb)}</p>
+      <div class="scenario-meta">
+        <span><span class="diff-dot diff-${s.difficulty}"></span>${s.difficulty}</span>
+        <span>⏱ ~${s.duration} min</span>
+        <span>${s.gatekeeper ? '☎ '+s.gatekeeper+' → '+s.persona : s.persona}</span>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+   SCREEN: CALL
+   ========================================================= */
+function renderCall(){
+  const ce = CallEngine;
+  const sc = ce.scenario;
+  if (!sc) return renderLibrary();
+
+  const speakerDisplay = ce.activePersonaName || sc.persona;
+  const emotionLabel = ce.emotion !== 'neutral' ? ce.emotion.replace('-', ' ') : '';
+
+  let stateLine = '';
+  if (ce.aiSpeaking) stateLine = `<div class="mic-bars"><span></span><span></span><span></span><span></span></div> ${escapeHtml(speakerDisplay)} is speaking…`;
+  else if (ce.listening) stateLine = `<div class="mic-bars"><span></span><span></span><span></span><span></span></div> Listening for your voice…`;
+  else if (ce.muted) stateLine = `Microphone muted`;
+  else stateLine = `Ready`;
+
+  const transcriptHtml = ce.turns.length ? ce.turns.map(t => `
+      <div class="t-line ${t.role==='you'?'you':'them'}">
+        <div class="t-bubble">${escapeHtml(t.text)}</div>
+        <div class="t-meta">${escapeHtml(t.speaker)} · ${fmtTime(t.ts)}</div>
+      </div>
+    `).join('') : `<div class="transcript-empty">The call transcript will appear here as you speak.</div>`;
+
+  return `
+  <div class="call-shell">
+    <div class="call-stage">
+      <div class="call-topbar">
+        <div class="rec-indicator"><span class="rec-dot"></span>REC · ${fmtTime(ce.elapsedSec)}</div>
+        <div class="call-timer" id="callTimer">${fmtTime(ce.elapsedSec)}</div>
+      </div>
+
+      <div class="persona-avatar ${ce.aiSpeaking?'speaking':''}">${initials(speakerDisplay)}</div>
+      <div class="persona-name">${escapeHtml(speakerDisplay)}</div>
+      <div class="persona-role">${sc.title}</div>
+      <div class="persona-emotion">${escapeHtml(emotionLabel)}</div>
+
+      <div class="speaking-state">${stateLine}</div>
+      <div id="liveCaption" style="min-height:16px;color:var(--text-2);font-size:12.5px;margin:-16px 0 16px;"></div>
+
+      <div class="call-controls">
+        <button class="ctrl-btn ${ce.muted?'active':''}" id="muteBtn" title="Mute microphone">${ce.muted ? '🔇' : '🎙️'}</button>
+        <button class="ctrl-btn end-call" id="endCallBtn" title="End call">📞</button>
+      </div>
+
+      <div class="scenario-brief">${escapeHtml(sc.situation)}</div>
+    </div>
+
+    <div class="transcript-panel">
+      <div class="transcript-head"><span>Live Transcript</span><span>${ce.turns.length} lines</span></div>
+      <div class="transcript-body" id="transcriptBody">${transcriptHtml}</div>
+    </div>
+  </div>
+  `;
+}
+
+function afterCallRenderBindings(){
+  const muteBtn = document.getElementById('muteBtn');
+  if (muteBtn) muteBtn.onclick = () => CallEngine.toggleMute();
+  const endBtn = document.getElementById('endCallBtn');
+  if (endBtn) endBtn.onclick = () => { if (confirm('End this call and get your evaluation?')) CallEngine.end(); };
+  const body = document.getElementById('transcriptBody');
+  if (body) body.scrollTop = body.scrollHeight;
+}
+// hook into render pipeline
+const _origAfterCallRender = afterCallRender;
+afterCallRender = function(){ afterCallRenderBindings(); };
+
+/* =========================================================
+   SCREEN: EVALUATING (loading)
+   ========================================================= */
+function renderEvaluating(){
+  return `
+    <div class="empty-state">
+      <div class="spin" style="margin:0 auto 20px;width:34px;height:34px;border-width:3px;"></div>
+      <h3>Scoring your call…</h3>
+      <p>Comparing your transcript against the Quality Evaluation Form.</p>
+    </div>
+  `;
+}
+
+/* =========================================================
+   SCREEN: EVALUATION
+   ========================================================= */
+function renderEvaluation(){
+  const call = state.calls.find(c=>c.id===state.activeCallReplayId);
+  if (!call) return renderLibrary();
+  if (call.evaluating) return renderEvaluating();
+  if (!call.evaluation) {
+    return `<div class="empty-state"><h3>Evaluation unavailable</h3><p>Something went wrong scoring this call.</p>
+      <button class="btn btn-primary" id="retryEvalBtn" style="margin-top:14px;">Retry Evaluation</button></div>`;
+  }
+  const ev = call.evaluation;
+  const pct = Math.round(ev.overallPercent);
+  const passed = ev.passed && !ev.criticalFailed;
+
+  const ringColor = passed ? 'var(--good)' : (pct>=50?'var(--warn)':'var(--bad)');
+  const circumference = 2 * Math.PI * 52;
+  const dash = circumference * (pct/100);
+
+  return `
+    <h1 class="page-title">${escapeHtml(call.scenarioTitle)}</h1>
+    <p class="page-sub">Attempt ${call.attemptNumber} · ${fmtDate(call.date)} · Duration ${fmtTime(call.durationSec)}</p>
+
+    <div class="eval-hero">
+      <div class="score-ring-wrap">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="52" fill="none" stroke="var(--bg-3)" stroke-width="10"/>
+          <circle cx="65" cy="65" r="52" fill="none" stroke="${ringColor}" stroke-width="10"
+            stroke-dasharray="${dash} ${circumference}" stroke-linecap="round" transform="rotate(-90 65 65)"/>
+          <text x="65" y="60" text-anchor="middle" fill="var(--text-0)" font-size="26" font-weight="700" font-family="Fraunces, serif">${pct}%</text>
+          <text x="65" y="80" text-anchor="middle" fill="var(--text-2)" font-size="10" font-family="Inter, sans-serif">OVERALL</text>
+        </svg>
+        <span class="pass-pill ${passed?'pass':'fail'}">${ev.criticalFailed ? 'Failed — Critical' : (passed ? 'Passed' : 'Below Bar')}</span>
+      </div>
+      <div class="eval-hero-right">
+        <h2>Call Evaluation</h2>
+        <p class="sub">Scored against the Med Spa Lead Generation QA Form (${KB.scorecard.formVersion}). Passing score is 70% unless a critical item failed.</p>
+        <div class="eval-breakdown">
+          <div class="breakdown-tile">
+            <div class="lbl">Compliance</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${ev.compliancePercent}%"></div></div>
+            <div class="pct">${Math.round(ev.compliancePercent)}%</div>
+          </div>
+          <div class="breakdown-tile">
+            <div class="lbl">Performance</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${ev.performancePercent}%"></div></div>
+            <div class="pct">${Math.round(ev.performancePercent)}%</div>
+          </div>
+        </div>
+        <div class="eval-actions" style="margin-top:18px;">
+          <button class="btn btn-primary" data-start-scenario="${call.scenarioId}">Try Again</button>
+          <button class="btn btn-ghost" data-nav="replay">View in Replay Center</button>
+          <button class="btn btn-ghost" data-nav="library">Back to Library</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="eval-grid">
+      <div>
+        <div class="card">
+          <h3>📋 Scorecard Breakdown</h3>
+          ${ev.sections.map(sec => `
+            <div class="section-block">
+              <h4>${escapeHtml(sec.section)}</h4>
+              ${sec.items.map(it => {
+                const meta = findScorecardItem(it.id);
+                return `<div class="rating-row">
+                  <div class="rating-name">${meta ? escapeHtml(meta.criteria) : it.id}${meta && meta.critical ? '<span class="rating-crit">CRITICAL</span>' : ''}
+                    <div class="rating-comment">${escapeHtml(it.comment||'')}</div>
+                  </div>
+                  <div class="rating-val ${it.rating}">${it.rating === 'NA' ? 'N/A' : it.rating}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>💬 Suggested Alternative Responses</h3>
+          ${(ev.suggestedResponses||[]).map(sr => `
+            <div class="coach-item" style="display:block;">
+              <div class="coach-quote">Customer: "${escapeHtml(sr.moment)}"</div>
+              <div style="margin-top:8px;"><b style="color:var(--accent);">Try instead:</b> ${escapeHtml(sr.insteadSay)}</div>
+            </div>
+          `).join('') || '<p style="color:var(--text-2);font-size:13px;">No specific alternates flagged for this call.</p>'}
+        </div>
+        <div class="card">
+          <h3>✅ Strengths</h3>
+          ${(ev.strengths||[]).map(s => `<div class="coach-item"><span class="ico">✓</span><span>${escapeHtml(s)}</span></div>`).join('') || '<p style="color:var(--text-2);font-size:13px;">None flagged.</p>'}
+        </div>
+        <div class="card">
+          <h3>🎯 Areas for Improvement</h3>
+          ${(ev.improvements||[]).map(s => `<div class="coach-item"><span class="ico">△</span><span>${escapeHtml(s)}</span></div>`).join('') || '<p style="color:var(--text-2);font-size:13px;">None flagged.</p>'}
+        </div>
+        <div class="card">
+          <h3>👀 Missed Opportunities</h3>
+          ${(ev.missedOpportunities||[]).map(s => `<div class="coach-item"><span class="ico">○</span><span>${escapeHtml(s)}</span></div>`).join('') || '<p style="color:var(--text-2);font-size:13px;">None flagged.</p>'}
+        </div>
+        <div class="card">
+          <h3>🧭 Coaching Recommendations</h3>
+          ${(ev.coaching||[]).map(s => `<div class="coach-item"><span class="ico">→</span><span>${escapeHtml(s)}</span></div>`).join('') || '<p style="color:var(--text-2);font-size:13px;">None flagged.</p>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+function findScorecardItem(id){
+  for (const sec of KB.scorecard.sections) for (const it of sec.items) if (it.id===id) return it;
+  return null;
+}
+
+/* =========================================================
+   SCREEN: REPLAY CENTER
+   ========================================================= */
+function renderReplay(){
+  if (!state.calls.length){
+    return `<div class="empty-state"><h3>No calls yet</h3><p>Complete a practice call from the Scenario Library to see it here.</p>
+      <button class="btn btn-primary" data-nav="library" style="margin-top:16px;">Go to Library</button></div>`;
+  }
+  const activeCall = state.calls.find(c=>c.id===state.activeCallReplayId);
+  return `
+    <h1 class="page-title">Replay Center</h1>
+    <p class="page-sub">Review every past call — audio, transcript, and evaluation.</p>
+    <div class="replay-list">
+      ${state.calls.map(c => `
+        <div class="replay-row" data-open-replay="${c.id}">
+          <div class="replay-score" style="border-color:${scoreColor(c.overallScore)};color:${scoreColor(c.overallScore)}">${c.overallScore!=null?Math.round(c.overallScore):'…'}</div>
+          <div class="replay-info">
+            <b>${escapeHtml(c.scenarioTitle)}</b>
+            <div class="meta">Attempt ${c.attemptNumber} · ${fmtDate(c.date)} · ${fmtTime(c.durationSec)} ${c.audioBlob ? '· 🎙 recorded' : ''}</div>
+          </div>
+          <button class="btn btn-sm btn-danger" data-delete-call="${c.id}">Delete</button>
+          <div class="replay-chev">›</div>
+        </div>
+      `).join('')}
+    </div>
+    ${activeCall ? renderReplayDetail(activeCall) : ''}
+  `;
+}
+function scoreColor(pct){
+  if (pct==null) return 'var(--text-2)';
+  if (pct>=70) return 'var(--good)';
+  if (pct>=50) return 'var(--warn)';
+  return 'var(--bad)';
+}
+function renderReplayDetail(call){
+  const tabs = [['transcript','Transcript'],['evaluation','Evaluation'],['audio','Recording']];
+  let body = '';
+  if (state.replayTab === 'transcript'){
+    body = `<div class="transcript-body" style="max-height:420px;">${call.transcript.map(t=>`
+      <div class="t-line ${t.role==='you'?'you':'them'}"><div class="t-bubble">${escapeHtml(t.text)}</div><div class="t-meta">${escapeHtml(t.speaker)} · ${fmtTime(t.ts)}</div></div>
+    `).join('')}</div>
+    <div class="admin-row"><button class="btn btn-ghost btn-sm" data-download-transcript="${call.id}">⬇ Download Transcript (.txt)</button></div>`;
+  } else if (state.replayTab === 'evaluation'){
+    if (call.evaluating) body = renderEvaluating();
+    else if (!call.evaluation) body = `<p style="color:var(--text-2);">Not evaluated yet.</p><button class="btn btn-primary" id="retryEvalBtn" style="margin-top:10px;">Run Evaluation</button>`;
+    else { state.activeCallReplayId = call.id; body = renderEvaluation().replace(/<h1[^>]*>.*?<\/h1>/s,'').replace(/<p class="page-sub">.*?<\/p>/s,''); }
+  } else if (state.replayTab === 'audio'){
+    if (call.audioBlob){
+      const url = URL.createObjectURL(call.audioBlob);
+      body = `<audio controls src="${url}"></audio>
+      <div class="admin-row"><button class="btn btn-ghost btn-sm" data-download-audio="${call.id}">⬇ Download Recording (.webm)</button></div>`;
+    } else {
+      body = `<p style="color:var(--text-2);font-size:13px;">No microphone recording was captured for this call (microphone access may have been declined).</p>`;
+    }
+  }
+  return `
+    <div class="detail-panel">
+      <div class="detail-tabs">
+        ${tabs.map(([id,label])=>`<button class="detail-tab ${state.replayTab===id?'active':''}" data-replay-tab="${id}">${label}</button>`).join('')}
+      </div>
+      ${body}
+    </div>
+  `;
+}
+
+/* =========================================================
+   SCREEN: DASHBOARD
+   ========================================================= */
+function renderDashboard(){
+  const scored = state.calls.filter(c=>c.overallScore!=null);
+  if (!state.calls.length){
+    return `<div class="empty-state"><h3>No progress yet</h3><p>Your stats and trends will show up after your first completed call.</p>
+      <button class="btn btn-primary" data-nav="library" style="margin-top:16px;">Start Training</button></div>`;
+  }
+  const avg = scored.length ? Math.round(scored.reduce((a,c)=>a+c.overallScore,0)/scored.length) : 0;
+  const high = scored.length ? Math.round(Math.max(...scored.map(c=>c.overallScore))) : 0;
+  const low = scored.length ? Math.round(Math.min(...scored.map(c=>c.overallScore))) : 0;
+
+  const byScenario = {};
+  state.calls.forEach(c => { byScenario[c.scenarioTitle] = (byScenario[c.scenarioTitle]||0)+1; });
+  const mostPracticed = Object.entries(byScenario).sort((a,b)=>b[1]-a[1])[0];
+
+  const itemStats = {}; // id -> {yes, no, na, criteria}
+  scored.forEach(c => {
+    (c.evaluation.sections||[]).forEach(sec => sec.items.forEach(it => {
+      if (!itemStats[it.id]) itemStats[it.id] = {yes:0,no:0,na:0, meta: findScorecardItem(it.id)};
+      if (it.rating==='Yes') itemStats[it.id].yes++; else if (it.rating==='No') itemStats[it.id].no++; else itemStats[it.id].na++;
+    }));
+  });
+  const ranked = Object.values(itemStats).filter(s=>s.meta && (s.yes+s.no)>0).map(s => ({...s, rate: s.yes/(s.yes+s.no)}));
+  ranked.sort((a,b)=>b.rate-a.rate);
+  const strongest = ranked[0];
+  const weakest = ranked[ranked.length-1];
+
+  const scenarioProgress = {};
+  const totalScenarios = KB.scenarios.length;
+  state.calls.forEach(c => scenarioProgress[c.scenarioId]=true);
+  const completion = Math.round(100*Object.keys(scenarioProgress).length/totalScenarios);
+
+  const chronological = [...state.calls].filter(c=>c.overallScore!=null).sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+  return `
+    <h1 class="page-title">Progress Dashboard</h1>
+    <p class="page-sub">Your training performance, tracked entirely on this device.</p>
+
+    <div class="stat-row">
+      <div class="stat-card"><div class="label">Total Calls</div><div class="value">${state.calls.length}</div></div>
+      <div class="stat-card"><div class="label">Average Score</div><div class="value">${avg}<small>%</small></div></div>
+      <div class="stat-card"><div class="label">Highest Score</div><div class="value">${high}<small>%</small></div></div>
+      <div class="stat-card"><div class="label">Lowest Score</div><div class="value">${low}<small>%</small></div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div>
+        <div class="chart-wrap">
+          <h3>Score Over Time</h3>
+          ${renderLineChart(chronological)}
+        </div>
+        <div class="chart-wrap">
+          <h3>Calls by Scenario</h3>
+          ${renderBarChart(byScenario)}
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Summary</h3>
+          <div class="coach-item"><span class="ico">📞</span><span><b>Most practiced:</b> ${mostPracticed ? escapeHtml(mostPracticed[0]) + ' ('+mostPracticed[1]+'x)' : '—'}</span></div>
+          <div class="coach-item"><span class="ico">💪</span><span><b>Strongest competency:</b> ${strongest ? escapeHtml(strongest.meta.criteria) : '—'}</span></div>
+          <div class="coach-item"><span class="ico">🎯</span><span><b>Weakest competency:</b> ${weakest ? escapeHtml(weakest.meta.criteria) : '—'}</span></div>
+          <div class="coach-item"><span class="ico">📚</span><span><b>Scenario completion:</b> ${completion}% (${Object.keys(scenarioProgress).length}/${totalScenarios})</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function renderLineChart(calls){
+  if (!calls.length) return `<p style="color:var(--text-2);font-size:13px;">Not enough data yet.</p>`;
+  const w=560,h=180,pad=28;
+  const pts = calls.map((c,i) => {
+    const x = pad + (w-2*pad) * (calls.length===1?0.5:i/(calls.length-1));
+    const y = h-pad - (h-2*pad) * (c.overallScore/100);
+    return {x,y,score:c.overallScore};
+  });
+  const path = pts.map((p,i)=> (i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+  const passY = h-pad - (h-2*pad)*0.7;
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+    <line x1="${pad}" y1="${passY}" x2="${w-pad}" y2="${passY}" stroke="var(--line)" stroke-dasharray="4 4"/>
+    <text x="${w-pad}" y="${passY-6}" text-anchor="end" fill="var(--text-2)" font-size="10">70% pass line</text>
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="${scoreColor(p.score)}"/>`).join('')}
+  </svg>`;
+}
+function renderBarChart(byScenario){
+  const entries = Object.entries(byScenario);
+  if (!entries.length) return '';
+  const max = Math.max(...entries.map(e=>e[1]));
+  return `<div style="display:flex;flex-direction:column;gap:10px;">
+    ${entries.map(([name,count])=>`
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-1);margin-bottom:4px;"><span>${escapeHtml(name)}</span><span>${count}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(count/max*100)}%"></div></div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+/* =========================================================
+   SCREEN: ADMIN
+   ========================================================= */
+let adminScorecardDraft = null;
+
+function renderAdmin(){
+  return `
+    <h1 class="page-title">Document Management</h1>
+    <p class="page-sub">Replace the training documents that power this app. Uploads are parsed locally in your browser and stored on this device — nothing is sent anywhere except to the AI model during live calls and evaluations.</p>
+
+    ${renderAdminDocCard('conversation', 'Conversation Library', '.docx', `${KB.scenarios.length} scenarios loaded`, 'Every clickable scenario card comes from this document — objective, situation, and the opening line spoken verbatim at the start of each call.')}
+    ${renderAdminDocCard('objection', 'Objection Handling Library', '.docx', `${KB.objections.length} objections loaded`, 'The AI customer draws on these objections and introduces them naturally during live calls.')}
+    ${renderAdminScorecardCard()}
+
+    <div class="admin-card">
+      <div class="head"><h3>Reset to Original Documents</h3></div>
+      <p class="desc">Discard any uploaded replacements and restore the three documents you originally provided.</p>
+      <button class="btn btn-ghost" id="resetKbBtn">Reset to Original Uploads</button>
+    </div>
+  `;
+}
+function renderAdminDocCard(key, title, ext, statusText, desc){
+  const source = KB_SOURCES[key];
+  return `
+    <div class="admin-card">
+      <div class="head">
+        <h3>${title}</h3>
+        <span class="source-badge ${source==='custom'?'custom':'builtin'}">${source==='custom'?'Replaced':'Original Upload'}</span>
+      </div>
+      <p class="desc">${desc} Currently: <b>${statusText}</b>.</p>
+      <label class="file-drop" for="file_${key}">Click to choose a new ${ext} file, or drag one here</label>
+      <input type="file" id="file_${key}" accept="${ext}" style="display:none;" data-doc-key="${key}"/>
+      <div class="admin-row" id="status_${key}"></div>
+    </div>
+  `;
+}
+function renderAdminScorecardCard(){
+  const source = KB_SOURCES.scorecard;
+  return `
+    <div class="admin-card">
+      <div class="head">
+        <h3>Quality Evaluation Form</h3>
+        <span class="source-badge ${source==='custom'?'custom':'builtin'}">${source==='custom'?'Replaced':'Original Upload'}</span>
+      </div>
+      <p class="desc">This PDF scorecard is the single source of truth for call evaluations (${countScorecardItems(KB.scorecard)} criteria across ${KB.scorecard.sections.length} sections). PDF forms vary in structure, so upload a new PDF to attempt automatic extraction, or edit criteria directly below — either way, no application code changes.</p>
+      <label class="file-drop" for="file_scorecard">Click to upload a new Quality Evaluation Form (.pdf)</label>
+      <input type="file" id="file_scorecard" accept=".pdf" style="display:none;" data-doc-key="scorecard"/>
+      <div class="admin-row" id="status_scorecard"></div>
+      <div class="admin-row">
+        <button class="btn btn-ghost btn-sm" id="editScorecardBtn">✎ Edit Criteria Manually</button>
+      </div>
+      <div id="scorecardEditor"></div>
+    </div>
+  `;
+}
+function countScorecardItems(sc){ return sc.sections.reduce((n,s)=>n+s.items.length,0); }
+
+function bindAdminHandlers(){
+  document.querySelectorAll('[data-doc-key]').forEach(input => {
+    input.onchange = async (e) => {
+      const key = input.getAttribute('data-doc-key');
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('status_'+key);
+      statusEl.innerHTML = `<span class="spin"></span> Parsing ${file.name}…`;
+      try{
+        if (key === 'conversation') await handleConversationUpload(file);
+        else if (key === 'objection') await handleObjectionUpload(file);
+        else if (key === 'scorecard') await handleScorecardUpload(file);
+        await persistKb();
+        toast(`${file.name} imported successfully.`);
+        render();
+      } catch(err){
+        console.error(err);
+        statusEl.innerHTML = `<span style="color:var(--bad)">Could not parse this file. ${key==='scorecard' ? 'Try the manual editor below instead.' : ''}</span>`;
+      }
+    };
+  });
+  const resetBtn = document.getElementById('resetKbBtn');
+  if (resetBtn) resetBtn.onclick = async () => {
+    if (!confirm('Reset all documents to the originally uploaded versions? Your call history stays intact.')) return;
+    KB = JSON.parse(JSON.stringify(DEFAULT_KB));
+    KB_SOURCES = { conversation:'builtin', objection:'builtin', scorecard:'builtin' };
+    await idbDelete('meta', 'kb_override');
+    toast('Documents reset to original uploads.');
+    render();
+  };
+  const editBtn = document.getElementById('editScorecardBtn');
+  if (editBtn) editBtn.onclick = () => {
+    adminScorecardDraft = JSON.parse(JSON.stringify(KB.scorecard));
+    document.getElementById('scorecardEditor').innerHTML = renderScorecardEditor();
+    bindScorecardEditorHandlers();
+  };
+}
+
+async function persistKb(){
+  await idbPut('meta', { key: 'kb_override', value: KB, sources: KB_SOURCES });
+}
+
+/* ---- DOCX parsing (mirrors the structure of the source documents) ---- */
+async function extractDocxMarkdownLike(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const result = await mammoth.convertToHtml({arrayBuffer});
+  const div = document.createElement('div');
+  div.innerHTML = result.value;
+  // Walk elements, converting to a simple line-based pseudo-markdown similar to our parser's expectations
+  const lines = [];
+  div.childNodes.forEach(node => walkNode(node, lines));
+  return lines.join('\n');
+}
+function walkNode(node, lines){
+  if (node.nodeType === 3){ // text
+    const t = node.textContent.trim();
+    return;
+  }
+  const tag = node.tagName ? node.tagName.toLowerCase() : '';
+  if (tag === 'h1' || tag === 'h2'){ lines.push('## ' + node.textContent.trim()); }
+  else if (tag === 'h3'){ lines.push('### ' + node.textContent.trim()); }
+  else if (tag === 'p' || tag === 'li'){ if(node.textContent.trim()) lines.push(node.textContent.trim()); }
+  else { node.childNodes && node.childNodes.forEach(c => walkNode(c, lines)); }
+}
+
+async function handleConversationUpload(file){
+  const md = await extractDocxMarkdownLike(file);
+  const scenarios = parseScenariosFromMd(md);
+  if (!scenarios.length) throw new Error('No scenarios detected');
+  scenarios.forEach((s,i) => {
+    const key = s.title.toLowerCase();
+    const prevMeta = KB.scenarios.find(p=>p.title.toLowerCase()===key);
+    Object.assign(s, {
+      id: prevMeta ? prevMeta.id : 'custom-'+slug(s.title)+'-'+i,
+      difficulty: prevMeta ? prevMeta.difficulty : 'Intermediate',
+      duration: prevMeta ? prevMeta.duration : 6,
+      persona: prevMeta ? prevMeta.persona : (s.turns.find(t=>t.speaker!=='You'&&t.speaker!=='Receptionist')||{}).speaker || 'Owner',
+      gatekeeper: prevMeta ? prevMeta.gatekeeper : (s.turns.some(t=>t.speaker==='Receptionist') ? 'Receptionist' : null),
+      tag: prevMeta ? prevMeta.tag : 'Custom',
+      blurb: prevMeta ? prevMeta.blurb : s.situation.slice(0,110)
+    });
+  });
+  KB.scenarios = scenarios;
+  KB_SOURCES.conversation = 'custom';
+}
+function parseScenariosFromMd(md){
+  const lines = md.split('\n');
+  const GENERIC = new Set(['Situation','Conversation',"Coach's Insight",'Decision Maker','Objective']);
+  const scenarios = [];
+  let cur=null, curSpeaker=null, buffer=[], mode=null;
+  function flushSpeaker(){
+    if (cur && curSpeaker && buffer.length){
+      const txt = buffer.join(' ').trim();
+      if (txt) cur.turns.push({speaker: curSpeaker, text: txt});
+    }
+    buffer = [];
+  }
+  for (const raw of lines){
+    const line = raw.trim();
+    const h2 = line.match(/^##\s+(.+)$/);
+    const h3 = line.match(/^###\s+(.+)$/);
+    if (h2){
+      const title = h2[1].replace(/\*/g,'').trim();
+      if (!GENERIC.has(title)){
+        flushSpeaker();
+        if (cur) scenarios.push(cur);
+        cur = {title, objective:'', situation:'', turns:[]};
+        curSpeaker=null; mode=null;
+      } else { flushSpeaker(); curSpeaker=null; mode=title; }
+      continue;
+    }
+    if (h3){
+      const title = h3[1].replace(/\*/g,'').trim();
+      if (title==='Objective'){ mode='Objective'; buffer=[]; continue; }
+      if (GENERIC.has(title)){ flushSpeaker(); curSpeaker=null; mode=title; continue; }
+      flushSpeaker();
+      curSpeaker = title; buffer=[]; mode='speaker';
+      continue;
+    }
+    if (!cur || !line) continue;
+    if (mode==='Objective') cur.objective = (cur.objective+' '+line).trim();
+    else if (mode==='Situation') cur.situation = (cur.situation+' '+line).trim();
+    else if (mode==='speaker') buffer.push(line);
+  }
+  if (cur){ flushSpeaker(); scenarios.push(cur); }
+  return scenarios;
+}
+
+async function handleObjectionUpload(file){
+  const md = await extractDocxMarkdownLike(file);
+  const objections = parseObjectionsFromMd(md);
+  if (!objections.length) throw new Error('No objections detected');
+  KB.objections = objections;
+  KB_SOURCES.objection = 'custom';
+}
+function parseObjectionsFromMd(md){
+  const lines = md.split('\n');
+  const FIELD_MAP = {'Similar Objections':'similar',"What They're Really Saying":'meaning','Recommended Response':'response','Transition to Revenue Leak Calculator':'transition_calculator','Transition to Booking our Lead Strategist':'transition_booking','Transition':'transition'};
+  const objections = [];
+  let cur=null, mode=null, buf=[];
+  function flush(){
+    if (!cur || !mode) { buf=[]; return; }
+    const key = FIELD_MAP[mode];
+    if (key === 'similar') cur.similar = buf.filter(b=>b.trim()).map(b=>b.replace(/^-+\s*/,'').trim());
+    else if (key){ const txt = buf.join('\n').trim(); if (txt) cur[key]=txt; }
+    buf=[];
+  }
+  for (const raw of lines){
+    const line = raw;
+    const h2 = line.match(/^##\s+(.+)$/);
+    const h3 = line.match(/^###\s+(.+)$/);
+    if (h2){
+      flush();
+      let title = h2[1].replace(/\*/g,'').trim().replace(/^OBJECTION\s*\d+\s*[–-]\s*/,'');
+      cur = {title, similar:[], meaning:'', response:'', transition_calculator:'', transition_booking:'', transition:''};
+      objections.push(cur); mode=null;
+      continue;
+    }
+    if (h3){ flush(); mode = h3[1].replace(/\*/g,'').trim(); continue; }
+    buf.push(line);
+  }
+  flush();
+  return objections;
+}
+
+async function handleScorecardUpload(file){
+  const arrayBuffer = await file.arrayBuffer();
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+  let fullText = '';
+  for (let i=1;i<=pdf.numPages;i++){
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    fullText += content.items.map(it=>it.str).join(' ') + '\n';
+  }
+  // Best-effort: if extraction is too sparse (common with form-field PDFs), fall back to manual editor.
+  if (fullText.replace(/\s/g,'').length < 200){
+    throw new Error('PDF text layer too sparse to auto-parse — use the manual editor.');
+  }
+  toast('PDF text extracted — please verify categories in the manual editor below, since form-based PDFs can be inconsistent.');
+  adminScorecardDraft = JSON.parse(JSON.stringify(KB.scorecard));
+  const editorHost = document.getElementById('scorecardEditor');
+  if (editorHost){ editorHost.innerHTML = renderScorecardEditor(); bindScorecardEditorHandlers(); }
+  KB_SOURCES.scorecard = 'custom';
+}
+
+/* ---- Manual scorecard editor ---- */
+function renderScorecardEditor(){
+  if (!adminScorecardDraft) return '';
+  return `
+    <div style="margin-top:16px;border-top:1px solid var(--line-soft);padding-top:16px;">
+      ${adminScorecardDraft.sections.map((sec, si) => `
+        <div class="editor-section">
+          <div class="sec-head">
+            <input type="text" value="${escapeHtml(sec.name)}" data-sec-name="${si}"/>
+            <button class="btn btn-sm btn-ghost" data-add-item="${si}">+ Item</button>
+          </div>
+          ${sec.items.map((it, ii) => `
+            <div class="editor-item">
+              <input type="text" placeholder="Criteria" value="${escapeHtml(it.criteria)}" data-item-field="${si}.${ii}.criteria"/>
+              <input type="text" placeholder="Description" value="${escapeHtml(it.description)}" data-item-field="${si}.${ii}.description"/>
+              <select data-item-field="${si}.${ii}.type">
+                <option ${it.type==='Compliance'?'selected':''}>Compliance</option>
+                <option ${it.type==='Performance'?'selected':''}>Performance</option>
+                <option ${it.type==='Critical'?'selected':''}>Critical</option>
+              </select>
+              <label style="font-size:11px;color:var(--text-2);display:flex;align-items:center;gap:4px;"><input type="checkbox" ${it.critical?'checked':''} data-item-critical="${si}.${ii}"/>Critical</label>
+              <span class="del" data-del-item="${si}.${ii}">✕</span>
+            </div>
+          `).join('')}
+        </div>
+      `).join('')}
+      <div class="admin-row">
+        <button class="btn btn-ghost btn-sm" id="addSectionBtn">+ Section</button>
+        <button class="btn btn-primary btn-sm" id="saveScorecardBtn">Save Scorecard</button>
+      </div>
+    </div>
+  `;
+}
+function bindScorecardEditorHandlers(){
+  document.querySelectorAll('[data-sec-name]').forEach(el => el.onchange = () => {
+    adminScorecardDraft.sections[+el.getAttribute('data-sec-name')].name = el.value;
+  });
+  document.querySelectorAll('[data-item-field]').forEach(el => el.onchange = () => {
+    const [si,ii,field] = el.getAttribute('data-item-field').split('.');
+    adminScorecardDraft.sections[+si].items[+ii][field] = el.value;
+  });
+  document.querySelectorAll('[data-item-critical]').forEach(el => el.onchange = () => {
+    const [si,ii] = el.getAttribute('data-item-critical').split('.');
+    adminScorecardDraft.sections[+si].items[+ii].critical = el.checked;
+  });
+  document.querySelectorAll('[data-del-item]').forEach(el => el.onclick = () => {
+    const [si,ii] = el.getAttribute('data-del-item').split('.');
+    adminScorecardDraft.sections[+si].items.splice(+ii,1);
+    document.getElementById('scorecardEditor').innerHTML = renderScorecardEditor();
+    bindScorecardEditorHandlers();
+  });
+  document.querySelectorAll('[data-add-item]').forEach(el => el.onclick = () => {
+    const si = +el.getAttribute('data-add-item');
+    adminScorecardDraft.sections[si].items.push({id:'item_'+uid(), criteria:'New criterion', description:'', type:'Performance', critical:false});
+    document.getElementById('scorecardEditor').innerHTML = renderScorecardEditor();
+    bindScorecardEditorHandlers();
+  });
+  const addSecBtn = document.getElementById('addSectionBtn');
+  if (addSecBtn) addSecBtn.onclick = () => {
+    adminScorecardDraft.sections.push({name:'New Section', items:[]});
+    document.getElementById('scorecardEditor').innerHTML = renderScorecardEditor();
+    bindScorecardEditorHandlers();
+  };
+  const saveBtn = document.getElementById('saveScorecardBtn');
+  if (saveBtn) saveBtn.onclick = async () => {
+    KB.scorecard = adminScorecardDraft;
+    KB_SOURCES.scorecard = 'custom';
+    await persistKb();
+    toast('Scorecard saved.');
+    render();
+  };
+}
+
+/* Hook admin bindings into render */
+const _origAttach = attachGlobalHandlers;
+attachGlobalHandlers = function(){
+  _origAttach();
+  if (state.screen === 'admin') bindAdminHandlers();
+};
+
+/* ---------------- Boot ---------------- */
+boot();
+
+</script>
+</body>
+</html>
