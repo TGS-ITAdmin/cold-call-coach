@@ -8,7 +8,11 @@
 // Gemini response in, Anthropic-shaped response out. That means app.js
 // doesn't need to know or care which model is actually running underneath.
 
-const GEMINI_MODEL = 'gemini-2.5-flash'; // free-tier model as of mid-2026
+// Try models in order — if one is retired/unavailable, fall back to the next.
+// 'gemini-flash-latest' is Google's auto-updating alias, so this should stay
+// current without code changes going forward; the pinned names are a safety
+// net in case that alias is ever unavailable in your region/project.
+const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -47,20 +51,28 @@ export default async function handler(req, res) {
       body.system_instruction = { parts: [{ text: system }] };
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-    const geminiResp = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify(body)
-    });
-
-    const data = await geminiResp.json();
-
-    if (!geminiResp.ok) {
-      res.status(geminiResp.status).json(data);
+    let data = null;
+    let lastError = null;
+    for (const model of GEMINI_MODELS) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const geminiResp = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify(body)
+      });
+      const parsed = await geminiResp.json();
+      if (geminiResp.ok) { data = parsed; break; }
+      // 404 = model retired/unknown -> try the next one in the list.
+      // Anything else (bad key, rate limit, etc.) -> stop and report it.
+      if (geminiResp.status === 404) { lastError = { status: 404, body: parsed }; continue; }
+      res.status(geminiResp.status).json(parsed);
+      return;
+    }
+    if (!data) {
+      res.status(lastError ? lastError.status : 500).json(lastError ? lastError.body : { error: 'All Gemini model fallbacks failed' });
       return;
     }
 
